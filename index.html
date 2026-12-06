@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b100d">
+  <meta name="description" content="MelodEdu giúp bạn học thanh nhạc từ căn bản, luyện nốt và độ cao giọng hát, chơi piano, trống và kiểm tra kiến thức.">
+  <title>MelodEdu — Học, luyện hát và cảm nhận âm nhạc</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1410'/%3E%3Cpath d='M18 35c5-12 10-12 15 0s10 12 15 0M18 22v20M46 22v20' fill='none' stroke='%23d7f47b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 9v6M8 5v14M12 8v8M16 4v16M20 9v6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
+    <symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v9c0 2.2 4 4 9 4s9-1.8 9-4V7M5 10l2 8M19 10l-2 8M9 3l6 8M15 3 9 11"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6M9 20h4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="12" width="5" height="9" rx="2"/><rect x="17" y="12" width="5" height="9" rx="2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 3M12 17h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l2-7 4 14 3-11 2 4h6"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2a4 4 0 0 0 5 4M17 5h4v2a4 4 0 0 1-5 4M12 13v6M8 21h8M9 19h6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a8 8 0 0 1 13 2l1 3M4 12l1 3a8 8 0 0 0 13 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-piano" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M12 4v10M17 4v10M5 14v6M9.5 14v6M14 14v6M19 14v6M7 4v6h2V4M12 4v6h2V4M17 4v6h2V4"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-breathe" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main-content">Đi tới nội dung chính</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" data-view-link="home" aria-label="MelodEdu — Trang chủ">
+        <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+        <span><strong>MelodEdu<span class="brand-dot">.</span></strong><small>HỌC · HÁT · CẢM NHẬN</small></span>
+      </a>
+      <p class="nav-label">KHÔNG GIAN CỦA BẠN</p>
+      <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-view="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Tổng quan</span></button>
+        <button class="nav-item" data-view="learn"><svg><use href="#i-book"/></svg><span>Học thanh nhạc</span><span class="nav-count">6</span></button>
+        <button class="nav-item" data-view="practice"><svg><use href="#i-mic"/></svg><span>Luyện giọng</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-view="instruments"><svg><use href="#i-drum"/></svg><span>Nhạc cụ ảo</span></button>
+        <button class="nav-item" data-view="quiz"><svg><use href="#i-clipboard"/></svg><span>Kiểm tra</span></button>
+      </nav>
+      <div class="sidebar-studio-state">
+        <span class="studio-state-icon"><svg><use href="#i-wave"/></svg></span>
+        <span><strong>Không gian tập trung</strong><small>Ít nhiễu, nhiều cảm hứng.</small></span>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="journey-card">
+          <div class="journey-heading"><span>Hành trình của bạn</span><strong id="journey-percent">0%</strong></div>
+          <div class="progress-track"><span id="journey-bar"></span></div>
+          <p id="journey-copy">Hoàn thành bài đầu tiên để bắt đầu.</p>
+        </div>
+        <button class="sidebar-tip" id="sidebar-help"><svg><use href="#i-headphones"/></svg><span><strong>Một không gian yên tĩnh</strong><small>Tai nghe sẽ giúp bạn nghe chính xác hơn.</small></span></button>
+        <p class="sidebar-footer">Dành cho mọi người yêu âm nhạc.</p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span><strong>MelodEdu.</strong></div>
+        <div class="breadcrumb"><span id="page-kicker">PHÒNG TẬP CỦA BẠN</span><span class="breadcrumb-divider">/</span><strong id="page-name">Tổng quan</strong></div>
+        <div class="topbar-actions">
+          <span class="topbar-mic-status" id="topbar-mic-status" role="status"><span class="status-light"></span><span id="topbar-mic-text">Micro đang tắt</span></span>
+          <span class="date-label" id="today-label"></span>
+          <button class="icon-button" id="help-button" aria-label="Hướng dẫn sử dụng"><svg><use href="#i-help"/></svg></button>
+          <button class="profile-avatar account-button" id="account-button" aria-label="Đăng nhập hoặc đăng ký"></button>
+        </div>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section class="view-panel active" data-view-panel="home" aria-labelledby="home-title">
+          <div class="page-heading home-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> PHÒNG TẬP CỦA BẠN</p><h1 id="home-title"><span id="home-greeting">Buổi tập hôm nay.</span></h1><p>Bắt đầu từ một nốt nhỏ, nghe rõ giọng mình và từng bước cảm nhận âm nhạc.</p></div>
+            <div class="heading-badge"><span class="badge-icon"><svg><use href="#i-headphones"/></svg></span><span><strong>Không gian tập trung</strong><small>Học theo nhịp của riêng bạn</small></span></div>
+          </div>
+
+          <div class="home-grid">
+            <article class="quick-practice-card focus-card">
+              <div class="card-title-row"><div><span class="mini-label">KHỞI ĐỘNG NHANH</span><h2>Nghe giọng của bạn</h2></div><span class="soft-icon"><svg><use href="#i-mic"/></svg></span></div>
+              <div class="focus-visual">
+                <div class="focus-orbit"><span class="focus-note" id="quick-note">—</span><span class="focus-frequency" id="quick-frequency">Hz</span></div>
+                <div class="focus-wave-wrap"><div class="quick-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>NỐT ĐANG HÁT</span></div>
+              </div>
+              <p id="quick-mic-copy">Hát “Oo” nhẹ nhàng. MelodEdu sẽ giúp bạn nhận ra nốt đang hát.</p>
+              <div class="focus-actions"><button class="button button-lime" id="quick-mic"><svg><use href="#i-mic"/></svg><span>Bật micro & thử</span></button><button class="button button-outline" id="quick-practice-link">Mở phòng luyện giọng <svg><use href="#i-arrow"/></svg></button></div>
+            </article>
+
+            <article class="continue-card">
+              <div class="continue-top"><span class="light-tag"><svg><use href="#i-book"/></svg> BÀI HỌC TIẾP THEO</span><span id="continue-lesson-number">01 / 06</span></div>
+              <div class="continue-body">
+                <div class="continue-copy"><span class="lesson-category" id="continue-lesson-category">CĂN BẢN · 6 PHÚT</span><h2 id="continue-lesson-title">Thanh nhạc là gì?</h2><p id="continue-lesson-desc">Khám phá cách âm thanh được tạo ra và cảm nhận sự khác biệt giữa cao độ, âm lượng.</p><button class="button button-lime" id="continue-learning"><span>Tiếp tục học</span><svg><use href="#i-arrow"/></svg></button></div>
+                <div class="staff-art" aria-hidden="true">
+                  <div class="staff-lines"></div>
+                  <span class="staff-note note-one">♪</span><span class="staff-note note-two">♪</span><span class="staff-note note-three">♩</span>
+                  <div class="sound-orbit orbit-one"></div><div class="sound-orbit orbit-two"></div><div class="sound-orbit orbit-three"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="stats-strip" aria-label="Tiến độ học tập">
+            <div class="stat-item"><span class="stat-icon lime"><svg><use href="#i-book"/></svg></span><span><small>BÀI HỌC ĐÃ XONG</small><strong id="stat-lessons">0 <em>/ 14</em></strong></span></div>
+            <div class="stat-item"><span class="stat-icon peach"><svg><use href="#i-target"/></svg></span><span><small>LẦN LUYỆN GIỌNG</small><strong id="stat-practice">0</strong></span></div>
+            <div class="stat-item"><span class="stat-icon blue"><svg><use href="#i-music"/></svg></span><span><small>ĐIỂM KARAOKE</small><strong id="stat-karaoke">— <em>/ 100</em></strong></span></div>
+            <div class="stat-item"><span class="stat-icon lavender"><svg><use href="#i-headphones"/></svg></span><span><small>ĐIỂM LUYỆN TAI</small><strong id="stat-ear">— <em>/ 100</em></strong></span></div>
+            <div class="stat-item"><span class="stat-icon lime"><svg><use href="#i-trophy"/></svg></span><span><small>ĐIỂM KIỂM TRA</small><strong id="stat-quiz">— <em>/ 10</em></strong></span></div>
+          </div>
+
+          <div class="section-heading"><div><p class="eyebrow">CHỌN CÁCH BẠN MUỐN LUYỆN</p><h2>Một hành trình, nhiều cách khám phá</h2></div><span class="section-note">Bắt đầu ở bất kỳ đâu</span></div>
+          <div class="path-grid">
+            <button class="path-card" data-view-link="learn"><span class="path-number">01</span><span class="path-icon green"><svg><use href="#i-book"/></svg></span><h3>Hiểu nền tảng</h3><p>Nốt, nhịp, cao độ, piano và trống — giải thích bằng ngôn ngữ dễ hiểu.</p><span class="path-link">14 bài học <svg><use href="#i-arrow"/></svg></span></button>
+            <button class="path-card" data-view-link="practice"><span class="path-number">02</span><span class="path-icon coral"><svg><use href="#i-mic"/></svg></span><h3>Luyện giọng hát</h3><p>Hát một nốt hoặc cả giai điệu, nhận điểm và biết mình đang lệch ở đâu.</p><span class="path-link">2 chế độ luyện <svg><use href="#i-arrow"/></svg></span></button>
+            <button class="path-card" data-view-link="karaoke"><span class="path-number">03</span><span class="path-icon blue"><svg><use href="#i-music"/></svg></span><h3>Hát karaoke</h3><p>Hát theo nhạc đệm và lời chạy chữ, được chấm cao độ từng nốt.</p><span class="path-link">Thư viện bài hát <svg><use href="#i-arrow"/></svg></span></button>
+            <button class="path-card" data-view-link="ear"><span class="path-number">04</span><span class="path-icon lavender"><svg><use href="#i-headphones"/></svg></span><h3>Luyện tai & nhịp</h3><p>Nghe quãng, hợp âm, đoán nốt và gõ theo nhịp để cảm nhận âm nhạc.</p><span class="path-link">5 dạng bài tập <svg><use href="#i-arrow"/></svg></span></button>
+            <button class="path-card" data-view-link="instruments"><span class="path-number">05</span><span class="path-icon green"><svg><use href="#i-piano"/></svg></span><h3>Làm quen nhạc cụ</h3><p>Bấm thử piano, gõ trống và cảm nhận nhịp bằng metronome.</p><span class="path-link">Piano & trống <svg><use href="#i-arrow"/></svg></span></button>
+          </div>
+
+          <div class="section-heading compact"><div><p class="eyebrow">LỘ TRÌNH GỢI Ý</p><h2>Học từng bước, không vội vàng</h2></div><button class="text-button" data-view-link="learn">Xem tất cả bài học <svg><use href="#i-arrow"/></svg></button></div>
+          <div class="lesson-roadmap" id="lesson-roadmap"></div>
+          <div class="quiz-banner"><div class="quiz-banner-icon"><svg><use href="#i-clipboard"/></svg></div><div><span class="mini-label">ĐÃ SẴN SÀNG?</span><h3>Xem bạn đã hiểu được bao nhiêu</h3><p>10 câu hỏi ngắn, có giải thích ngay sau khi hoàn thành.</p></div><button class="button button-lime" data-view-link="quiz">Làm bài kiểm tra <svg><use href="#i-arrow"/></svg></button></div>
+
+          <div class="section-heading compact"><div><p class="eyebrow">GÓP Ý THƯ VIỆN</p><h2>Đề xuất bài hát / bản nhạc cần bổ sung</h2></div><span class="section-note">Khách & học sinh đều gửi được</span></div>
+          <div class="feedback-panel">
+            <div class="feedback-form">
+              <select id="feedback-kind" aria-label="Loại đề xuất"><option value="song">Bài hát</option><option value="score">Bản nhạc</option></select>
+              <input class="text-input" id="feedback-title" placeholder="Tên bài / bản nhạc muốn thêm" aria-label="Tên đề xuất">
+              <textarea class="text-input code-area" id="feedback-note" rows="2" placeholder="Ghi chú (tuỳ chọn): vì sao nên bổ sung, độ khó…" aria-label="Ghi chú"></textarea>
+              <button class="button button-lime" id="feedback-submit"><svg><use href="#i-star"/></svg><span>Gửi góp ý</span></button>
+            </div>
+            <div class="feedback-list" id="feedback-list"></div>
+          </div>
+
+          <div class="section-heading compact" id="submissions-heading" hidden><div><p class="eyebrow">BÀI ĐÃ NỘP</p><h2>Trạng thái chấm điểm của bạn</h2></div><span class="section-note">Giáo viên phản hồi tại đây</span></div>
+          <div class="submissions-panel" id="home-submissions" hidden></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="learn" aria-labelledby="learn-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> HỌC NHẠC</p><h1 id="learn-title">Hiểu rõ, thì hát sẽ tự nhiên hơn.</h1><p>14 bài học ngắn về thanh nhạc, piano và trống, có hình minh họa và ví dụ âm thanh bạn có thể thử ngay.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-book"/></svg></span><span><strong id="learn-progress-label">0 / 6 bài thanh nhạc</strong><small>Tiến độ lưu trên thiết bị</small></span></div></div>
+          <div class="learn-track-tabs segmented" role="tablist" aria-label="Chọn lộ trình học">
+            <button class="segment active" role="tab" aria-selected="true" data-learn-track="vocal"><svg><use href="#i-mic"/></svg> Thanh nhạc</button>
+            <button class="segment" role="tab" aria-selected="false" data-learn-track="piano"><svg><use href="#i-piano"/></svg> Piano</button>
+            <button class="segment" role="tab" aria-selected="false" data-learn-track="drums"><svg><use href="#i-drum"/></svg> Trống</button>
+          </div>
+          <div class="learning-layout">
+            <aside class="lesson-list-panel"><div class="lesson-list-heading"><span>NỘI DUNG KHÓA HỌC</span><span>NGẮN</span></div><div id="lesson-list"></div><div class="learn-note"><svg><use href="#i-info"/></svg><p>Bạn có thể học theo thứ tự hoặc chọn bài mình quan tâm.</p></div></aside>
+            <article class="lesson-reader" id="lesson-content" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view-panel="practice" aria-labelledby="practice-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> PHÒNG LUYỆN GIỌNG</p><h1 id="practice-title">Nghe rõ từng chênh lệch.</h1><p>Hát theo nốt mục tiêu và nhận phản hồi tức thời về cao độ giọng của bạn.</p></div><div class="privacy-badge"><svg><use href="#i-lock"/></svg><span><strong>Âm thanh được xử lý tại thiết bị</strong><small>Không ghi âm, không tải lên máy chủ</small></span></div></div>
+          <div class="practice-toolbar"><div class="segmented" role="tablist" aria-label="Chế độ luyện hát"><button class="segment active" role="tab" aria-selected="true" data-practice-mode="single">Nốt đơn</button><button class="segment" role="tab" aria-selected="false" data-practice-mode="melody">Hát giai điệu</button></div><span class="mic-status" id="mic-status"><span></span> Micro chưa kết nối</span></div>
+
+          <div class="practice-layout">
+            <div class="pitch-stage">
+              <div class="pitch-stage-top"><span class="dark-label"><span class="live-dot"></span> MÀN HÌNH CAO ĐỘ</span><span class="stage-target">MỤC TIÊU <strong id="stage-target-name">C4</strong></span><span class="stage-mode" id="stage-mode">GIỮ NỐT · 3 GIÂY</span></div>
+              <canvas id="waveform" width="800" height="90" aria-label="Sóng âm thanh đầu vào"></canvas>
+              <div class="pitch-orbit-wrap"><div class="pitch-rings"><i></i><i></i><i></i></div><div class="pitch-note" id="live-note">—</div><span class="pitch-cents" id="live-cents">0 cent</span></div>
+              <div class="pitch-readout"><div><small>TẦN SỐ</small><strong id="live-frequency">— Hz</strong></div><div><small>NỐT GẦN NHẤT</small><strong id="nearest-note">—</strong></div><div><small>ĐỘ ỔN ĐỊNH</small><strong id="stability-label">Chờ hát</strong></div></div>
+              <div class="tuner"><span class="tuner-edge">Lệch thấp</span><div class="tuner-track"><span class="tuner-zone"></span><i class="tuner-marker" id="tuner-marker"></i><span class="tuner-center"></span></div><span class="tuner-edge">Lệch cao</span></div>
+              <div class="stage-feedback" id="stage-feedback"><svg><use href="#i-mic"/></svg><span>Bật micro và hát “Oo” để xem giọng của bạn.</span></div>
+            </div>
+
+            <aside class="practice-controls">
+              <div id="single-controls">
+                <div class="control-heading"><span class="mini-label">BÀI TẬP CỦA BẠN</span><h2>Giữ một nốt thật ổn định</h2></div>
+                <label class="field-label" for="target-note">Chọn nốt mục tiêu</label>
+                <div class="note-selector" id="note-selector"></div>
+                <div class="target-reference"><span><small>NỐT MỤC TIÊU</small><strong id="target-name">C4 · Do</strong></span><button class="icon-button light" id="hear-target" aria-label="Nghe nốt mục tiêu"><svg><use href="#i-volume"/></svg></button></div>
+                <label class="field-label" for="tolerance">Độ chính xác</label>
+                <select id="tolerance"><option value="50">Khởi đầu · ±50 cent</option><option value="35" selected>Tiến bộ · ±35 cent</option><option value="20">Thử thách · ±20 cent</option></select>
+                <div class="practice-tip"><svg><use href="#i-info"/></svg><p>Không cần hát to. Hãy giữ âm thanh đều, không căng cổ họng.</p></div>
+              </div>
+              <div id="melody-controls" hidden>
+                <div class="control-heading"><span class="mini-label">BÀI HÁT NGẮN</span><h2>Hát trọn một giai điệu</h2></div>
+                <label class="field-label" for="melody-select">Chọn giai điệu</label>
+                <select id="melody-select"><option value="scale">Bậc thang âm nhạc</option><option value="frere">Frère Jacques</option><option value="rhythm">Đuổi theo nhịp</option></select>
+                <button class="button button-outline button-full" id="hear-melody"><svg><use href="#i-volume"/></svg> Nghe mẫu trước</button>
+                <div class="melody-score" id="melody-score"><span><small>GIAI ĐIỆU</small><strong id="melody-note-count">8 nốt</strong></span><span><small>TỐC ĐỘ</small><strong>80 BPM</strong></span></div>
+                <div class="melody-preview" id="melody-preview"></div>
+                <div class="practice-tip"><svg><use href="#i-info"/></svg><p>Nghe mẫu một lần, rồi hát từ “Lu”. Điểm được tính theo từng nốt.</p></div>
+              </div>
+              <div class="practice-actions"><button class="button button-lime button-full" id="start-practice"><svg><use href="#i-mic"/></svg><span>Bật micro & bắt đầu</span></button><button class="button button-ghost-dark button-full" id="stop-practice" hidden><svg><use href="#i-stop"/></svg><span>Kết thúc</span></button></div>
+              <div class="practice-progress" id="practice-progress" hidden><div class="progress-label"><span id="practice-progress-text">Chuẩn bị...</span><strong id="practice-percent">0%</strong></div><div class="progress-track"><span id="practice-progress-bar"></span></div></div>
+              <div class="practice-result" id="practice-result" hidden aria-live="polite"></div>
+              <div class="local-processing"><svg><use href="#i-lock"/></svg><span>Phân tích ngay trên thiết bị của bạn</span></div>
+            </aside>
+          </div>
+          <div class="practice-bottom-note"><svg><use href="#i-headphones"/></svg><span>Để kết quả chính xác hơn: dùng tai nghe, đứng yên, hát gần micro và giảm tiếng ồn xung quanh.</span></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="instruments" aria-labelledby="instruments-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> NHẠC CỤ ẢO</p><h1 id="instruments-title">Chạm vào âm nhạc.</h1><p>Không cần nhạc cụ thật. Bấm, gõ và bắt đầu làm quen với cao độ cùng nhịp.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-volume"/></svg></span><span><strong>Âm thanh trực tiếp</strong><small>Hỗ trợ chuột, cảm ứng & bàn phím</small></span></div></div>
+          <div class="instrument-tabs segmented" role="tablist" aria-label="Chọn nhạc cụ"><button class="segment active" role="tab" aria-selected="true" data-instrument="piano"><svg><use href="#i-piano"/></svg> Piano</button><button class="segment" role="tab" aria-selected="false" data-instrument="drums"><svg><use href="#i-drum"/></svg> Trống</button></div>
+          <div class="instrument-layout">
+            <div class="instrument-main">
+              <div class="instrument-card" id="piano-panel">
+                <div class="instrument-card-head"><div><span class="mini-label">PIANO ĐIỆN TỬ</span><h2 id="piano-octave-label">Quãng C4 – C5</h2></div><div class="octave-controls"><button class="icon-button" id="octave-down" aria-label="Hạ quãng tám">−</button><span>QUÃNG TÁM</span><button class="icon-button" id="octave-up" aria-label="Tăng quãng tám">+</button></div></div>
+                <div class="keyboard-scroll"><div class="piano-keyboard" id="piano-keyboard"></div></div>
+                <div class="keyboard-help"><span><kbd>A</kbd> – <kbd>K</kbd> để chơi phím trắng</span><span><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd>… cho phím đen</span></div>
+                <div class="chord-row"><span class="field-label">THỬ HỢP ÂM</span><div id="chord-buttons"></div></div>
+              </div>
+              <div class="instrument-card" id="drums-panel" hidden>
+                <div class="instrument-card-head"><div><span class="mini-label">BỘ TRỐNG ĐIỆN TỬ</span><h2>Gõ theo cảm hứng</h2></div><span class="small-chip">6 ÂM THANH</span></div>
+                <div class="drum-grid" id="drum-grid"></div>
+                <div class="keyboard-help"><span>Dùng phím <kbd>1</kbd> đến <kbd>6</kbd> hoặc chạm vào trống.</span><span>Mỗi ô là một nhạc cụ khác nhau.</span></div>
+              </div>
+            </div>
+            <aside class="metronome-card">
+              <div class="metronome-heading"><span class="soft-icon"><svg><use href="#i-wave"/></svg></span><div><span class="mini-label">GIỮ NHỊP</span><h2>Metronome</h2></div></div>
+              <div class="metronome-display"><input id="bpm-number" type="number" min="40" max="200" value="80" aria-label="Nhịp độ BPM"><span>BPM</span></div>
+              <input id="bpm-slider" type="range" min="40" max="200" value="80" aria-label="Điều chỉnh nhịp độ">
+              <div class="beat-indicators" id="beat-indicators"></div>
+              <label class="field-label" for="time-signature">Chữ số nhịp</label><select id="time-signature"><option value="4">4/4 — 4 nhịp</option><option value="3">3/4 — 3 nhịp</option><option value="6">6/8 — 6 nhịp</option></select>
+              <button class="button button-lime button-full" id="metronome-toggle"><svg><use href="#i-play"/></svg><span>Bắt đầu</span></button>
+              <button class="button button-outline button-full" id="tap-tempo">Gõ để đặt nhịp</button>
+              <div class="volume-control"><svg><use href="#i-volume"/></svg><input id="instrument-volume" type="range" min="0" max="100" value="65" aria-label="Âm lượng nhạc cụ"><span id="volume-value">65%</span></div>
+            </aside>
+          </div>
+          <div class="instrument-discover"><div><span class="mini-label">BẠN CÓ BIẾT?</span><h3>Piano là bản đồ cao độ thu nhỏ.</h3><p>Mỗi phím trắng kế tiếp là một bậc thang âm nhạc. Phím đen nằm giữa hai nốt, tạo nửa cung.</p></div><button class="text-button" data-view-link="learn" data-lesson-shortcut="1">Học về nốt và dòng khuông <svg><use href="#i-arrow"/></svg></button></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="quiz" aria-labelledby="quiz-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> KIỂM TRA KIẾN THỨC</p><h1 id="quiz-title">Bạn đã nghe được bao nhiêu?</h1><p>Một bài kiểm tra ngắn để ghi nhận điều bạn biết và phần cần luyện thêm.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-trophy"/></svg></span><span><strong>Điểm tốt nhất: <span id="best-score">—</span>/10</strong><small>Kết quả lưu trên thiết bị</small></span></div></div>
+          <div id="quiz-app"></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="karaoke" aria-labelledby="karaoke-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> HÁT THEO NHẠC</p><h1 id="karaoke-title">Karaoke cùng giai điệu.</h1><p>Chọn một bài, hát theo chữ đang sáng trên nền nhạc đệm và nhận điểm cao độ từng nốt.</p></div><div class="privacy-badge"><svg><use href="#i-lock"/></svg><span><strong>Giọng hát xử lý tại thiết bị</strong><small>Không ghi âm, không tải lên máy chủ</small></span></div></div>
+          <div id="karaoke-app"></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="ear" aria-labelledby="ear-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> NGHE & CẢM NHẬN</p><h1 id="ear-title">Luyện đôi tai của bạn.</h1><p>Nghe quãng, hợp âm, đoán nốt và gõ theo nhịp. Mỗi bài tập tự chấm điểm để bạn thấy mình tiến bộ.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-headphones"/></svg></span><span><strong>Nên dùng tai nghe</strong><small>Âm thanh tổng hợp trực tiếp</small></span></div></div>
+          <div id="ear-app"></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="teacher" aria-labelledby="teacher-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> CÔNG CỤ GIẢNG DẠY</p><h1 id="teacher-title">Studio giáo viên.</h1><p>Quản lý thư viện bài hát karaoke, soạn bài tập nghe và dựng bài giảng nhạc lý cho học sinh.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-book"/></svg></span><span><strong>Nội dung lưu trên thiết bị</strong><small>Học sinh thấy bài ngay trong ứng dụng</small></span></div></div>
+          <div id="teacher-app"></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="admin" aria-labelledby="admin-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> QUẢN LÝ HỆ THỐNG</p><h1 id="admin-title">Bảng quản trị.</h1><p>Xem toàn bộ tài khoản, phân quyền giáo viên và quản trị viên, hoặc xóa tài khoản khi cần.</p></div><div class="heading-badge"><span class="badge-icon"><svg><use href="#i-shield"/></svg></span><span><strong>Chỉ quản trị viên</strong><small>Thay đổi áp dụng ngay trên thiết bị</small></span></div></div>
+          <div id="admin-app"></div>
+        </section>
+      </main>
+
+      <footer class="workspace-footer"><span>MelodEdu. — Không gian nhỏ để bạn bắt đầu yêu âm nhạc.</span><button id="footer-help">Hướng dẫn</button></footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Điều hướng di động">
+    <button class="active" data-view="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Tổng quan</span></button>
+    <button data-view="learn"><svg><use href="#i-book"/></svg><span>Học</span></button>
+    <button data-view="practice"><svg><use href="#i-mic"/></svg><span>Luyện hát</span></button>
+    <button data-view="instruments"><svg><use href="#i-drum"/></svg><span>Nhạc cụ</span></button>
+    <button data-view="quiz"><svg><use href="#i-clipboard"/></svg><span>Kiểm tra</span></button>
+  </nav>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <button class="dialog-close" id="close-help" aria-label="Đóng hướng dẫn">×</button>
+    <span class="dialog-icon"><svg><use href="#i-headphones"/></svg></span>
+    <p class="eyebrow">TRƯỚC KHI BẮT ĐẦU</p><h2>Một không gian, một chiếc micro.</h2>
+    <div class="help-steps"><div><span>01</span><p><strong>Dùng tai nghe có micro</strong>Giúp giảm tiếng vang và nghe rõ nốt mẫu hơn.</p></div><div><span>02</span><p><strong>Chọn nơi yên tĩnh</strong>Âm thanh nền có thể làm thuật toán hiểu sai giọng hát.</p></div><div><span>03</span><p><strong>Hát nhẹ và tự nhiên</strong>Không cố hát to hoặc giữ nốt quá lâu khi thấy mệt.</p></div></div>
+    <div class="dialog-privacy"><svg><use href="#i-lock"/></svg><p>Trang chỉ phân tích âm thanh trong bộ nhớ tạm của trình duyệt. Âm thanh không được ghi lại hay gửi đi đâu.</p></div>
+    <button class="button button-lime button-full" id="help-done">Đã hiểu, bắt đầu thôi</button>
+  </dialog>
+
+  <dialog id="auth-dialog" class="help-dialog auth-dialog" aria-label="Đăng nhập hoặc đăng ký"></dialog>
+  <dialog id="account-dialog" class="help-dialog account-dialog" aria-label="Tài khoản của bạn"></dialog>
+  <dialog id="more-dialog" class="help-dialog more-dialog" aria-label="Khám phá thêm"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
