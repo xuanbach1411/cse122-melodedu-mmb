@@ -3,6 +3,9 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const putText = (selector, text) => { const el = $(selector); if (el) el.textContent = text; };
+const putHtml = (selector, html) => { const el = $(selector); if (el) el.innerHTML = html; };
+function applyProgressVars(root = document) { $$('[data-w]', root).forEach((el) => el.style.setProperty('--w', `${el.dataset.w}%`)); }
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const STORAGE_KEY = 'am-thanh-progress-v1';
 const USERS_KEY = 'melodedu-users-v1';
@@ -10,8 +13,25 @@ const SESSION_KEY = 'melodedu-session-v1';
 const CONTENT_KEY = 'melodedu-content-v1';
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const SOLFEGE = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
-const VIEW_NAMES = { home: 'Tổng quan', learn: 'Học nhạc', practice: 'Luyện giọng', karaoke: 'Karaoke', ear: 'Luyện tai & nhịp', instruments: 'Nhạc cụ ảo', quiz: 'Kiểm tra', teacher: 'Studio giáo viên', admin: 'Quản trị' };
-const VIEW_KICKERS = { home: 'PHÒNG TẬP CỦA BẠN', learn: 'KIẾN THỨC ÂM NHẠC', practice: 'THỰC HÀNH THANH NHẠC', karaoke: 'HÁT THEO NHẠC', ear: 'NGHE & CẢM NHẬN', instruments: 'KHÁM PHÁ ÂM THANH', quiz: 'GHI NHẬN KẾT QUẢ', teacher: 'CÔNG CỤ GIẢNG DẠY', admin: 'QUẢN LÝ HỆ THỐNG' };
+const PAGES = {
+  home: { file: 'index.html', name: 'Tổng quan', kicker: 'PHÒNG TẬP CỦA BẠN' },
+  feedback: { file: 'visitor-music-feedback.html', name: 'Góp ý thư viện', kicker: 'GÓP Ý THƯ VIỆN' },
+  learn: { file: 'student-learning.html', name: 'Học nhạc', kicker: 'KIẾN THỨC ÂM NHẠC' },
+  practice: { file: 'student-practice.html', name: 'Luyện giọng', kicker: 'THỰC HÀNH THANH NHẠC' },
+  instruments: { file: 'student-instruments.html', name: 'Nhạc cụ ảo', kicker: 'KHÁM PHÁ ÂM NHẠC' },
+  quiz: { file: 'student-quiz.html', name: 'Kiểm tra', kicker: 'GHI NHẬN KẾT QUẢ' },
+  karaoke: { file: 'student-song-library.html', name: 'Karaoke', kicker: 'HÁT THEO NHẠC' },
+  ear: { file: 'student-ear-training.html', name: 'Luyện tai & nhịp', kicker: 'NGHE & CẢM NHẬN' },
+  'teacher-dashboard': { file: 'teacher-dashboard.html', name: 'Studio giáo viên', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'teacher-songs': { file: 'teacher-song-library.html', name: 'Thư viện bài hát', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'teacher-listening': { file: 'teacher-listening.html', name: 'Bài tập nghe', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'teacher-grading': { file: 'teacher-listening-grading.html', name: 'Chấm bài nộp', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'teacher-lessons': { file: 'teacher-lessons.html', name: 'Bài giảng nhạc lý', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'teacher-analysis': { file: 'teacher-class-analysis.html', name: 'Phân tích lớp', kicker: 'CÔNG CỤ GIẢNG DẠY', minRole: 'teacher' },
+  'admin-users': { file: 'admin-user-management.html', name: 'Người dùng & lớp', kicker: 'QUẢN LÝ HỆ THỐNG', minRole: 'admin' },
+  'admin-catalog': { file: 'admin-catalog-config.html', name: 'Danh mục thư viện', kicker: 'QUẢN LÝ HỆ THỐNG', minRole: 'admin' }
+};
+const PAGE = PAGES[document.body.dataset.page] ? document.body.dataset.page : 'home';
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị viên' };
 const TRACK_LABELS = { vocal: 'Thanh nhạc', piano: 'Piano', drums: 'Trống' };
 
@@ -98,10 +118,10 @@ const lessons = [
         <div class="demo-tile"><strong>Màu sắc</strong><small>Giọng và nhạc cụ</small></div>
         <div class="demo-tile"><strong>Thời gian</strong><small>Dài ↔ ngắn</small></div>
       </div>
-      <p style="margin-top:14px">Piano và giọng hát có thể hát cùng một nốt, nhưng vẫn nghe khác nhau vì <strong>màu sắc âm thanh</strong>. Đó là lý do mỗi nhạc cụ có một cá tính riêng.</p>
+      <p class="lesson-followup">Piano và giọng hát có thể hát cùng một nốt, nhưng vẫn nghe khác nhau vì <strong>màu sắc âm thanh</strong>. Đó là lý do mỗi nhạc cụ có một cá tính riêng.</p>
       <div class="lesson-demo">
         <div class="demo-heading"><strong>Nghe sự thay đổi của cao độ</strong><small>Bấm từng bậc để so sánh</small></div>
-        <div class="pitch-ladder"><button class="pitch-step" data-midi="48"><i style="height:28px"></i>C3</button><button class="pitch-step" data-midi="55"><i style="height:45px"></i>G3</button><button class="pitch-step" data-midi="60"><i style="height:65px"></i>C4</button><button class="pitch-step" data-midi="67"><i style="height:87px"></i>G4</button><button class="pitch-step" data-midi="72"><i style="height:110px"></i>C5</button></div>
+        <div class="pitch-ladder"><button class="pitch-step" data-midi="48"><i></i>C3</button><button class="pitch-step" data-midi="55"><i></i>G3</button><button class="pitch-step" data-midi="60"><i></i>C4</button><button class="pitch-step" data-midi="67"><i></i>G4</button><button class="pitch-step" data-midi="72"><i></i>C5</button></div>
       </div>
       <div class="lesson-callout">${icon('info')}<p><strong>Thử ngay:</strong> Hát “Ô” thật nhẹ, rồi hét “A” thật to. Bạn sẽ thấy âm lượng thay đổi nhiều hơn cao độ.</p></div>
     `
@@ -165,7 +185,7 @@ const lessons = [
       </div>
       <h3>Nốt dài hay ngắn?</h3>
       <div class="demo-grid"><button data-beats="4">♩ 4 phách</button><button data-beats="2">♪ 2 phách</button><button data-beats="1">♫ 1 phách</button><button data-beats="0.5">♬ ½ phách</button></div>
-      <p style="margin-top:13px">Trong 4/4: <strong>nốt tròn</strong> kéo dài 4 phách, <strong>nốt đen</strong> 2 phách, <strong>nốt đứng</strong> 1 phách, <strong>nốt móc đơn</strong> nửa phách và <strong>nốt móc đôi</strong> một phần tư phách. Nốt ngắt giúp ta biết khi nào nên nghỉ.</p>
+      <p class="lesson-followup">Trong 4/4: <strong>nốt tròn</strong> kéo dài 4 phách, <strong>nốt đen</strong> 2 phách, <strong>nốt đứng</strong> 1 phách, <strong>nốt móc đơn</strong> nửa phách và <strong>nốt móc đôi</strong> một phần tư phách. Nốt ngắt giúp ta biết khi nào nên nghỉ.</p>
       <div class="lesson-callout">${icon('wave')}<p><strong>Thử với metronome:</strong> Mở mục Nhạc cụ ảo, đặt 60 BPM rồi vỗ tay theo từng phích. Tăng dần lên 80 BPM khi đã thấy dễ.</p></div>
     `
   },
@@ -203,7 +223,7 @@ const lessons = [
       <div class="lesson-demo">
         <div class="demo-heading"><strong>Bài tập thở 4 – 4</strong><small>Hít vào 4 giây, thở ra 4 giây</small></div>
         <button id="breathing-demo" data-demo-breathe>Bắt đầu bài tập thở</button>
-        <p id="breathing-copy" style="margin:12px 0 0">Thực hiện 3 vòng. Không cố gắng hít thật sâu.</p>
+        <p id="breathing-copy" class="breathing-copy">Thực hiện 3 vòng. Không cố gắng hít thật sâu.</p>
       </div>
       <h3>Nghe trước khi hát</h3>
       <p>Nghe nốt mẫu, hình dung âm thanh trong đầu rồi mới hát. Sau đó dùng phòng luyện giọng để xem mình đang lệch cao hay thấp. Chỉ cần sửa từng chút một; đừng cố nhảy qua nhiều nốt.</p>
@@ -363,24 +383,27 @@ function trackLessons(track) { return lessons.map((lesson, index) => ({ lesson, 
 function renderProgress() {
   const completed = progress.completedLessons.length;
   const percent = Math.round(completed / lessons.length * 100);
-  $('#stat-lessons').innerHTML = `${completed} <em>/ ${lessons.length}</em>`;
-  $('#stat-practice').textContent = progress.practiceCount;
-  $('#stat-quiz').innerHTML = `${progress.quizAttempts.length ? progress.quizBest : '—'} <em>/ 10</em>`;
+  const setText = (selector, text) => { const el = $(selector); if (el) el.textContent = text; };
+  const setHtml = (selector, html) => { const el = $(selector); if (el) el.innerHTML = html; };
+  setHtml('#stat-lessons', `${completed} <em>/ ${lessons.length}</em>`);
+  setText('#stat-practice', progress.practiceCount);
+  setHtml('#stat-quiz', `${progress.quizAttempts.length ? progress.quizBest : '—'} <em>/ 10</em>`);
   const trackEntries = trackLessons(learnTrack);
   const trackDone = trackEntries.filter((entry) => progress.completedLessons.includes(entry.index)).length;
-  $('#learn-progress-label').textContent = `${trackDone} / ${trackEntries.length} bài ${TRACK_LABELS[learnTrack].toLowerCase()}`;
-  $('#journey-percent').textContent = `${percent}%`;
-  $('#journey-bar').style.width = `${percent}%`;
-  $('#journey-copy').textContent = completed === 0 ? 'Hoàn thành bài đầu tiên để bắt đầu.' : completed === lessons.length ? 'Bạn đã hoàn thành toàn bộ nền tảng!' : `Còn ${lessons.length - completed} bài để hoàn thiện kiến thức.`;
+  setText('#learn-progress-label', `${trackDone} / ${trackEntries.length} bài ${TRACK_LABELS[learnTrack].toLowerCase()}`);
+  setText('#journey-percent', `${percent}%`);
+  const journeyBar = $('#journey-bar');
+  if (journeyBar) journeyBar.style.setProperty('--w', `${percent}%`);
+  setText('#journey-copy', completed === 0 ? 'Hoàn thành bài đầu tiên để bắt đầu.' : completed === lessons.length ? 'Bạn đã hoàn thành toàn bộ nền tảng!' : `Còn ${lessons.length - completed} bài để hoàn thiện kiến thức.`);
   const nextLesson = lessons.findIndex((_, index) => !progress.completedLessons.includes(index));
   const displayIndex = nextLesson === -1 ? 0 : nextLesson;
-  $('#continue-lesson-title').textContent = nextLesson === -1 ? 'Ôn lại từ đầu' : lessons[displayIndex].title;
-  $('#continue-lesson-category').textContent = `${TRACK_LABELS[lessons[displayIndex].track].toUpperCase()} · ${lessons[displayIndex].minutes} PHÚT`;
-  $('#continue-lesson-desc').textContent = lessons[displayIndex].description;
-  $('#continue-lesson-number').textContent = `${String(displayIndex + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}`;
-  $('#best-score').textContent = progress.quizAttempts.length ? progress.quizBest : '—';
-  if ($('#stat-karaoke')) $('#stat-karaoke').innerHTML = `${progress.karaokeCount ? progress.karaokeBest : '—'} <em>/ 100</em>`;
-  if ($('#stat-ear')) $('#stat-ear').innerHTML = `${progress.earAttempts ? progress.earBest : '—'} <em>/ 100</em>`;
+  setText('#continue-lesson-title', nextLesson === -1 ? 'Ôn lại từ đầu' : lessons[displayIndex].title);
+  setText('#continue-lesson-category', `${TRACK_LABELS[lessons[displayIndex].track].toUpperCase()} · ${lessons[displayIndex].minutes} PHÚT`);
+  setText('#continue-lesson-desc', lessons[displayIndex].description);
+  setText('#continue-lesson-number', `${String(displayIndex + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}`);
+  setText('#best-score', progress.quizAttempts.length ? progress.quizBest : '—');
+  setHtml('#stat-karaoke', `${progress.karaokeCount ? progress.karaokeBest : '—'} <em>/ 100</em>`);
+  setHtml('#stat-ear', `${progress.earAttempts ? progress.earBest : '—'} <em>/ 100</em>`);
 }
 
 function renderRoadmap() {
@@ -441,43 +464,71 @@ function setLearnTrack(track) {
 }
 
 function canAccess(view) {
-  if (view === 'teacher') return currentUser && (currentUser.role === 'teacher' || currentUser.role === 'admin');
-  if (view === 'admin') return currentUser && currentUser.role === 'admin';
+  if (view.startsWith('teacher')) return currentUser && (currentUser.role === 'teacher' || currentUser.role === 'admin');
+  if (view.startsWith('admin')) return currentUser && currentUser.role === 'admin';
   return true;
 }
 
 function switchView(view, options = {}) {
-  if (!VIEW_NAMES[view]) view = 'home';
+  const meta = PAGES[view];
+  if (!meta) return;
   if (!canAccess(view)) {
-    showToast(view === 'admin' ? 'Khu quản trị dành cho quản trị viên.' : 'Đăng nhập bằng tài khoản giáo viên để mở studio.');
+    showToast(view.startsWith('admin') ? 'Khu quản trị dành cho quản trị viên.' : 'Đăng nhập bằng tài khoản giáo viên để mở studio.');
     openAuthDialog();
-    view = 'home';
+    return;
   }
-  if (view !== 'practice' && view !== 'karaoke' && (mic.active || mic.requesting || practicePreparing || exercise)) stopPractice();
-  if (view !== 'karaoke' && karaoke.playing) stopKaraoke();
-  if (view !== 'ear') stopEar();
-  if (view !== 'instruments' && metronome.running) stopMetronome();
-  $$('.view-panel').forEach((panel) => {
-    const active = panel.dataset.viewPanel === view;
-    panel.hidden = !active;
-    panel.classList.toggle('active', active);
-  });
-  $$('[data-view]').forEach((button) => {
-    const active = button.dataset.view === view;
-    button.classList.toggle('active', active);
-    if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
-  });
-  $('#page-name').textContent = VIEW_NAMES[view];
-  $('#page-kicker').textContent = VIEW_KICKERS[view];
-  if (Number.isInteger(options.lesson)) renderLesson(options.lesson);
-  if (view === 'quiz') renderQuiz();
-  if (view === 'karaoke') renderKaraoke();
-  if (view === 'ear') renderEar();
-  if (view === 'teacher') renderTeacher();
-  if (view === 'admin') renderAdmin();
-  if (view === 'learn') { renderTrackTabs(); renderLessonList(); }
-  if (options.updateHash !== false && location.hash !== `#${view}`) history.pushState({ view }, '', `#${view}`);
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  const query = Number.isInteger(options.lesson) ? `?lesson=${options.lesson}` : '';
+  const target = meta.file + query;
+  if (target === PAGES[PAGE].file + location.search) {
+    if (PAGE === 'learn' && Number.isInteger(options.lesson)) renderLesson(options.lesson);
+    return;
+  }
+  location.href = target;
+}
+
+function currentView() { return PAGE; }
+
+function refreshPage() {
+  const meta = PAGES[PAGE];
+  $('#page-name').textContent = meta.name;
+  $('#page-kicker').textContent = meta.kicker;
+  renderNav();
+  applyAuthState();
+  renderPageContent();
+}
+
+function renderAccessDenied() {
+  const content = $('#page-content');
+  const denied = $('#access-denied');
+  if (content) content.hidden = true;
+  if (denied) denied.hidden = false;
+}
+
+function renderPageContent() {
+  const denied = $('#access-denied');
+  const content = $('#page-content');
+  if (PAGES[PAGE].minRole && !canAccess(PAGE)) { renderAccessDenied(); return; }
+  if (content) content.hidden = false;
+  if (denied) denied.hidden = true;
+  if (PAGE === 'home') { renderProgress(); renderRoadmap(); }
+  else if (PAGE === 'feedback') renderHomeFeedback();
+  else if (PAGE === 'learn') {
+    const requested = Number(new URLSearchParams(location.search).get('lesson'));
+    renderLesson(Number.isInteger(requested) && requested >= 0 ? requested : currentLesson);
+    renderProgress();
+  } else if (PAGE === 'practice') {
+    $('#note-selector').innerHTML = [60, 62, 64, 65, 67, 69, 71, 72].map((midi, index) => {
+      const note = frequencyToNote(midiToFrequency(midi));
+      return `<button class="note-chip ${index === 0 ? 'active' : ''}" data-midi="${midi}">${note.name}<small>${note.solfege}</small></button>`;
+    }).join('');
+    updateStageTarget();
+    renderMelodyPreview();
+  } else if (PAGE === 'instruments') { renderPiano(); renderDrums(); renderBeats(); }
+  else if (PAGE === 'quiz') { renderProgress(); renderQuiz(); }
+  else if (PAGE === 'karaoke') renderKaraoke();
+  else if (PAGE === 'ear') renderEar();
+  else if (PAGE.startsWith('teacher')) renderTeacher();
+  else if (PAGE.startsWith('admin')) renderAdmin();
 }
 
 let audioContext = null;
@@ -606,8 +657,7 @@ function renderPiano() {
     const midi = pianoBase + offset;
     const shortcut = Object.keys(pianoKeyMap).find((key) => pianoKeyMap[key] === offset);
     const whiteIndex = whites.filter((white) => white < offset).length;
-    const left = whiteIndex * 12.5 - 2.55;
-    return `<button class="piano-key black" style="left:${left}%" data-midi="${midi}" aria-label="Nốt ${noteLabel(midi)}"><span class="key-note">${frequencyToNote(midiToFrequency(midi)).name}</span><kbd class="key-label">${shortcut.toUpperCase()}</kbd></button>`;
+    return `<button class="piano-key black pos-${whiteIndex}" data-midi="${midi}" aria-label="Nốt ${noteLabel(midi)}"><span class="key-note">${frequencyToNote(midiToFrequency(midi)).name}</span><kbd class="key-label">${shortcut.toUpperCase()}</kbd></button>`;
   }).join('');
   $('#octave-down').disabled = pianoOctave <= 3;
   $('#octave-up').disabled = pianoOctave >= 5;
@@ -676,7 +726,9 @@ function setBpm(value) {
 }
 
 function renderBeats() {
-  $('#beat-indicators').innerHTML = Array.from({ length: metronome.beats }, (_, index) => `<i class="${index === metronome.beat ? 'active' : ''}"></i>`).join('');
+  const wrap = $('#beat-indicators');
+  if (!wrap) return;
+  wrap.innerHTML = Array.from({ length: metronome.beats }, (_, index) => `<i class="${index === metronome.beat ? 'active' : ''}"></i>`).join('');
 }
 
 function metronomeTick() {
@@ -704,7 +756,7 @@ function stopMetronome() {
   metronome.timer = null;
   metronome.beat = 0;
   renderBeats();
-  $('#metronome-toggle').innerHTML = `${icon('play')}<span>Bắt đầu</span>`;
+  putHtml('#metronome-toggle', `${icon('play')}<span>Bắt đầu</span>`);
 }
 
 function detectPitch(buffer, sampleRate = 44100) {
@@ -783,7 +835,8 @@ async function startMic() {
   let stream = null;
   mic.requesting = true;
   setTopbarMicStatus('', 'Đang kết nối…');
-  $('#quick-mic').disabled = true;
+  const quickMicBtn = $('#quick-mic');
+  if (quickMicBtn) quickMicBtn.disabled = true;
   try {
     const context = ensureAudio();
     if (!context) {
@@ -813,12 +866,12 @@ async function startMic() {
     mic.history = [];
     document.body.classList.add('listening');
     setTopbarMicStatus('connected', 'Micro đang hoạt động');
-    $('#mic-status').className = 'mic-status connected';
-    $('#mic-status').innerHTML = '<span></span> Micro đang hoạt động';
-    $('#quick-mic-copy').textContent = 'Micro đã sẵn sàng. Hát “Oo” nhẹ và xem nốt hiển thị phía trên.';
-    $('#quick-mic').innerHTML = `${icon('stop')}<span>Tắt micro</span>`;
-    $('#quick-mic').classList.add('listening');
-    $('#stage-feedback').innerHTML = `${icon('mic')}<span>Hát “Oo” nhẹ nhàng. Màn hình đang chờ tín hiệu.</span>`;
+    const micStatusEl = $('#mic-status');
+    if (micStatusEl) { micStatusEl.className = 'mic-status connected'; micStatusEl.innerHTML = '<span></span> Micro đang hoạt động'; }
+    putText('#quick-mic-copy', 'Micro đã sẵn sàng. Hát “Oo” nhẹ và xem nốt hiển thị phía trên.');
+    putHtml('#quick-mic', `${icon('stop')}<span>Tắt micro</span>`);
+    $('#quick-mic')?.classList.add('listening');
+    putHtml('#stage-feedback', `${icon('mic')}<span>Hát “Oo” nhẹ nhàng. Màn hình đang chờ tín hiệu.</span>`);
     mic.raf = requestAnimationFrame(pitchLoop);
     return true;
   } catch (error) {
@@ -835,24 +888,26 @@ async function startMic() {
   } finally {
     if (token === micRequestToken) {
       mic.requesting = false;
-      $('#quick-mic').disabled = false;
+      const quickMicFinally = $('#quick-mic');
+      if (quickMicFinally) quickMicFinally.disabled = false;
     }
   }
 }
 
 function setMicError(message) {
   setTopbarMicStatus('error', 'Micro chưa sẵn sàng');
-  $('#mic-status').className = 'mic-status error';
-  $('#mic-status').innerHTML = '<span></span> Micro chưa sẵn sàng';
-  $('#quick-mic-copy').textContent = message;
-  $('#stage-feedback').innerHTML = `${icon('info')}<span>${message}</span>`;
+  const micStatusEl = $('#mic-status');
+  if (micStatusEl) { micStatusEl.className = 'mic-status error'; micStatusEl.innerHTML = '<span></span> Micro chưa sẵn sàng'; }
+  putText('#quick-mic-copy', message);
+  putHtml('#stage-feedback', `${icon('info')}<span>${message}</span>`);
   showToast(message);
 }
 
 function stopMic() {
   micRequestToken++;
   mic.requesting = false;
-  $('#quick-mic').disabled = false;
+  const quickMicBtn = $('#quick-mic');
+  if (quickMicBtn) quickMicBtn.disabled = false;
   if (mic.stream) mic.stream.getTracks().forEach((track) => track.stop());
   if (mic.source) { try { mic.source.disconnect(); } catch { } }
   if (mic.filter) { try { mic.filter.disconnect(); } catch { } }
@@ -864,30 +919,31 @@ function stopMic() {
   stableFrames = 0;
   document.body.classList.remove('listening');
   setTopbarMicStatus('', 'Micro đang tắt');
-  $('#mic-status').className = 'mic-status';
-  $('#mic-status').innerHTML = '<span></span> Micro chưa kết nối';
-  $('#quick-mic-copy').textContent = 'Hát “Oo” nhẹ nhàng. Chúng tôi sẽ giúp bạn nhận ra nốt đang hát.';
-  $('#quick-mic').innerHTML = `${icon('mic')}<span>Bật micro & thử</span>`;
-  $('#quick-mic').classList.remove('listening');
+  const micStatusEl = $('#mic-status');
+  if (micStatusEl) { micStatusEl.className = 'mic-status'; micStatusEl.innerHTML = '<span></span> Micro chưa kết nối'; }
+  putText('#quick-mic-copy', 'Hát “Oo” nhẹ nhàng. Chúng tôi sẽ giúp bạn nhận ra nốt đang hát.');
+  putHtml('#quick-mic', `${icon('mic')}<span>Bật micro & thử</span>`);
+  $('#quick-mic')?.classList.remove('listening');
   resetPitchDisplay();
 }
 
 function resetPitchDisplay() {
-  $('#live-note').textContent = '—';
-  $('#live-cents').textContent = '0 cent';
-  $('#live-frequency').textContent = '— Hz';
-  $('#nearest-note').textContent = '—';
-  $('#stability-label').textContent = 'Chờ hát';
-  $('#quick-note').textContent = '—';
-  $('#quick-frequency').textContent = 'Hz';
-  $('#tuner-marker').style.left = '50%';
-  $('#tuner-marker').style.opacity = '.4';
-  $('.pitch-stage').classList.remove('in-tune');
+  putText('#live-note', '—');
+  putText('#live-cents', '0 cent');
+  putText('#live-frequency', '— Hz');
+  putText('#nearest-note', '—');
+  putText('#stability-label', 'Chờ hát');
+  putText('#quick-note', '—');
+  putText('#quick-frequency', 'Hz');
+  const marker = $('#tuner-marker');
+  if (marker) { marker.style.setProperty('--x', '50%'); marker.style.setProperty('--o', '.4'); }
+  $('.pitch-stage')?.classList.remove('in-tune');
   drawWaveform(mic.buffer, false);
 }
 
 function drawWaveform(buffer, voiced) {
   const canvas = $('#waveform');
+  if (!canvas) return;
   const context = canvas.getContext('2d');
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.strokeStyle = 'rgba(215,244,123,.07)';
@@ -930,19 +986,19 @@ function updateLivePitch(result) {
   livePitch = { ...note, frequency, clarity: result.clarity };
   stableFrames = previousMidi === note.midi && Math.abs(note.cents) < 20 ? stableFrames + 1 : 1;
   previousMidi = note.midi;
-  $('#live-note').textContent = note.name;
-  $('#live-cents').textContent = `${note.cents > 0 ? '+' : ''}${note.cents} cent`;
-  $('#live-frequency').textContent = `${frequency.toFixed(1)} Hz`;
-  $('#nearest-note').textContent = note.name;
-  $('#stability-label').textContent = stableFrames >= 6 ? 'Rất tốt' : stableFrames >= 3 ? 'Đang ổn định' : 'Chưa ổn định';
-  $('#quick-note').textContent = note.name;
-  $('#quick-frequency').textContent = `${frequency.toFixed(0)} Hz`;
-  $('#tuner-marker').style.left = `${clamp(50 + note.cents / 2, 0, 100)}%`;
-  $('#tuner-marker').style.opacity = '1';
-  $('.pitch-stage').classList.toggle('in-tune', Math.abs(note.cents) <= 35);
+  putText('#live-note', note.name);
+  putText('#live-cents', `${note.cents > 0 ? '+' : ''}${note.cents} cent`);
+  putText('#live-frequency', `${frequency.toFixed(1)} Hz`);
+  putText('#nearest-note', note.name);
+  putText('#stability-label', stableFrames >= 6 ? 'Rất tốt' : stableFrames >= 3 ? 'Đang ổn định' : 'Chưa ổn định');
+  putText('#quick-note', note.name);
+  putText('#quick-frequency', `${frequency.toFixed(0)} Hz`);
+  const marker = $('#tuner-marker');
+  if (marker) { marker.style.setProperty('--x', `${clamp(50 + note.cents / 2, 0, 100)}%`); marker.style.setProperty('--o', '1'); }
+  $('.pitch-stage')?.classList.toggle('in-tune', Math.abs(note.cents) <= 35);
   if (!exercise) {
     const inTune = Math.abs(note.cents) <= 35;
-    $('#stage-feedback').innerHTML = `${icon(inTune ? 'check' : 'wave')}<span>${inTune ? `Rất gần ${note.name}. Hãy giữ âm thanh đều.` : `Bạn đang ${note.cents < 0 ? 'lệch thấp' : 'lệch cao'} ${Math.abs(note.cents)} cent so với ${note.name}.`}</span>`;
+    putHtml('#stage-feedback', `${icon(inTune ? 'check' : 'wave')}<span>${inTune ? `Rất gần ${note.name}. Hãy giữ âm thanh đều.` : `Bạn đang ${note.cents < 0 ? 'lệch thấp' : 'lệch cao'} ${Math.abs(note.cents)} cent so với ${note.name}.`}</span>`);
   }
 }
 
@@ -961,12 +1017,15 @@ function pitchLoop(timestamp) {
 
 function setPracticeRunning(running) {
   practicePreparing = running;
-  $('#start-practice').hidden = running;
-  $('#stop-practice').hidden = !running;
-  $('#start-practice').disabled = false;
-  $('#practice-progress').hidden = !running;
-  $('#practice-result').hidden = true;
-  ['#tolerance', '#hear-target', '#melody-select', '#hear-melody'].forEach((selector) => { $(selector).disabled = running; });
+  const startBtn = $('#start-practice');
+  const stopBtn = $('#stop-practice');
+  if (startBtn) { startBtn.hidden = running; startBtn.disabled = false; }
+  if (stopBtn) stopBtn.hidden = !running;
+  const progressWrap = $('#practice-progress');
+  if (progressWrap) progressWrap.hidden = !running;
+  const resultWrap = $('#practice-result');
+  if (resultWrap) resultWrap.hidden = true;
+  ['#tolerance', '#hear-target', '#melody-select', '#hear-melody'].forEach((selector) => { const el = $(selector); if (el) el.disabled = running; });
   $$('#note-selector .note-chip').forEach((button) => { button.disabled = running; });
 }
 
@@ -988,7 +1047,7 @@ async function startPractice() {
   } else {
     const token = ++countdownToken;
     $('#practice-progress-text').textContent = 'Chuẩn bị...';
-    $('#practice-progress-bar').style.width = '0%';
+    $('#practice-progress-bar').style.setProperty('--w', '0%');
     $('#practice-percent').textContent = '0%';
     for (let count = 3; count > 0; count--) {
       if (token !== countdownToken || session !== practiceSession) return;
@@ -1009,14 +1068,14 @@ async function startPractice() {
     $('#stage-feedback').innerHTML = `${icon('music')}<span>Hát theo giai điệu. Bắt đầu bằng “Lu”.</span>`;
     $('#melody-preview').innerHTML = notes.map((note, index) => `<span data-step="${index}">${frequencyToNote(midiToFrequency(note.midi)).name}</span>`).join('');
   }
-  $('#practice-progress-bar').style.width = '0%';
+  $('#practice-progress-bar').style.setProperty('--w', '0%');
   $('#practice-percent').textContent = '0%';
 }
 
 function processExercise(now) {
   if (!exercise) return;
   const percent = clamp((now - exercise.start) / (exercise.mode === 'single' ? 3000 : exercise.duration) * 100, 0, 100);
-  $('#practice-progress-bar').style.width = `${percent}%`;
+  $('#practice-progress-bar').style.setProperty('--w', `${percent}%`);
   $('#practice-percent').textContent = `${Math.round(percent)}%`;
   if (exercise.mode === 'single') {
     if (livePitch) exercise.samples.push({ cents: livePitch.cents, target: livePitch.midi });
@@ -1041,7 +1100,7 @@ function processExercise(now) {
 }
 
 function practiceResultMarkup(score, detail, good) {
-  return `<div class="result-score"><strong>${Math.round(score)}<small style="font-size:12px;color:var(--site-muted)">/100</small></strong><span>${good}</span></div><p>${detail}</p>`;
+  return `<div class="result-score"><strong>${Math.round(score)}<small class="score-unit">/100</small></strong><span>${good}</span></div><p>${detail}</p>`;
 }
 
 function finishPractice() {
@@ -1049,7 +1108,7 @@ function finishPractice() {
   const finished = exercise;
   exercise = null;
   setPracticeRunning(false);
-  $('#practice-progress-bar').style.width = '100%';
+  $('#practice-progress-bar').style.setProperty('--w', '100%');
   $('#practice-percent').textContent = '100%';
   progress.practiceCount++;
   saveProgress();
@@ -1222,11 +1281,12 @@ function renderQuizQuestion() {
   $('#quiz-app').innerHTML = `
     <div class="quiz-shell"><div class="quiz-question-card">
       <div class="quiz-topline"><span>CÂU HỎI ${quizState.index + 1} / ${quizQuestions.length}</span><strong>${Math.round(quizState.index / quizQuestions.length * 100)}% hoàn thành</strong></div>
-      <div class="progress-track"><span style="width:${quizState.index / quizQuestions.length * 100}%"></span></div>
+      <div class="progress-track"><span data-w="${quizState.index / quizQuestions.length * 100}"></span></div>
       <span class="quiz-question-topic">${question.topic}</span><h2>${question.question}</h2>
       <div class="quiz-options" role="group" aria-label="Chọn một đáp án">${question.options.map((option, index) => `<button class="quiz-option ${quizState.selected === index ? 'selected' : ''}" data-quiz-option="${index}" aria-pressed="${quizState.selected === index}"><span class="quiz-option-letter">${String.fromCharCode(65 + index)}</span><span>${option}</span></button>`).join('')}</div>
       <div class="quiz-question-footer"><span>${quizState.selected === null ? 'Chọn một đáp án để tiếp tục' : 'Bạn có thể đổi đáp án trước khi sang câu mới'}</span><button class="button button-dark" id="quiz-next">${quizState.index === quizQuestions.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'} ${icon('arrow')}</button></div>
     </div></div>`;
+  applyProgressVars($('#quiz-app'));
 }
 
 function selectQuizOption(index) {
@@ -1270,9 +1330,9 @@ function finishQuiz() {
         const correct = answer?.correct;
         return `<div class="answer-review"><span class="answer-status ${correct ? 'correct' : 'wrong'}">${icon(correct ? 'check' : 'refresh')}</span><div><h4>${index + 1}. ${question.question}</h4><p>${correct ? '' : `Đáp án của bạn: <strong>${question.options[answer?.selected] || '—'}</strong>. `}Đáp án đúng: <strong>${question.options[question.answer]}</strong>. ${question.explanation}</p></div></div>`;
       }).join('')}
-      <div class="quiz-result-actions"><button class="button button-dark" id="quiz-retry">${icon('refresh')} Làm lại bài kiểm tra</button><button class="button button-outline" data-view-link="practice">Luyện giọng ngay ${icon('arrow')}</button></div>
+      <div class="quiz-result-actions"><button class="button button-dark" id="quiz-retry">${icon('refresh')} Làm lại bài kiểm tra</button><a class="button button-outline" href="student-practice.html">Luyện giọng ngay ${icon('arrow')}</a></div>
     </div></div>`;
-  $('#score-ring').style.background = `conic-gradient(#d7f47b ${score * 36}deg, #253027 ${score * 36}deg)`;
+  $('#score-ring').style.setProperty('--deg', `${score * 36}deg`);
 }
 
 function renderQuiz() {
@@ -1369,10 +1429,10 @@ async function loginUser(email, password) {
 function logoutUser() {
   try { localStorage.removeItem(SESSION_KEY); } catch { }
   currentUser = null;
-  applyAuthState();
   closeDialogs();
   showToast('Đã đăng xuất.');
-  switchView('home');
+  if (PAGES[PAGE].minRole) { location.href = PAGES.home.file; return; }
+  refreshPage();
 }
 
 function applyAuthState() {
@@ -1586,7 +1646,7 @@ function karaokeLoop() {
   const elapsed = audioContext.currentTime - karaoke.startTime;
   const dur = karaoke.timed.duration;
   const pct = clamp(elapsed / dur * 100, 0, 100);
-  $('#karaoke-progress-bar').style.width = `${pct}%`;
+  $('#karaoke-progress-bar').style.setProperty('--w', `${pct}%`);
   $('#karaoke-percent').textContent = `${Math.round(pct)}%`;
   const cur = karaoke.timed.notes.findIndex((n) => elapsed >= n.start && elapsed < n.start + n.duration);
   if (cur !== karaoke.current && cur >= 0) {
@@ -1626,8 +1686,8 @@ function finishKaraoke() {
   $('#karaoke-result').hidden = false;
   lastResult = karaoke.sing ? { kind: 'karaoke', title: karaoke.song.title, score, detail: `${notes.length} nốt · ${karaoke.song.bpm} BPM` } : null;
   $('#karaoke-result').innerHTML = (karaoke.sing
-    ? `<div class="result-score"><strong>${score}<small style="font-size:12px;color:var(--site-muted)">/100</small></strong><span>${score >= 85 ? 'Hát rất tốt!' : score >= 70 ? 'Khá ổn định' : score >= 50 ? 'Đang tiến bộ' : 'Thử lại chậm hơn'}</span></div><p>Điểm tính theo độ khớp cao độ từng nốt. Các chữ xanh là nốt bạn hát đúng, chữ cam là nốt cần luyện lại.</p>`
-    : `<div class="result-score"><strong>♪<small style="font-size:12px;color:var(--site-muted)"> xong</small></strong><span>Đã phát hết bài</span></div><p>Bật “Hát & chấm điểm bằng micro” để được nhận điểm cao độ giọng hát của bạn.</p>`)
+    ? `<div class="result-score"><strong>${score}<small class="score-unit">/100</small></strong><span>${score >= 85 ? 'Hát rất tốt!' : score >= 70 ? 'Khá ổn định' : score >= 50 ? 'Đang tiến bộ' : 'Thử lại chậm hơn'}</span></div><p>Điểm tính theo độ khớp cao độ từng nốt. Các chữ xanh là nốt bạn hát đúng, chữ cam là nốt cần luyện lại.</p>`
+    : `<div class="result-score"><strong>♪<small class="score-unit"> xong</small></strong><span>Đã phát hết bài</span></div><p>Bật “Hát & chấm điểm bằng micro” để được nhận điểm cao độ giọng hát của bạn.</p>`)
     + (lastResult && currentUser && currentUser.role === 'student' ? `<div class="practice-actions"><button class="button button-outline" id="karaoke-submit">${icon('check')} Nộp bài cho giáo viên</button></div>` : '');
 }
 
@@ -1718,13 +1778,14 @@ function renderEarQuestion() {
   $('#ear-body').innerHTML = `
     <div class="quiz-shell"><div class="quiz-question-card">
       <div class="quiz-topline"><span>CÂU ${ear.index + 1} / ${ear.questions.length}</span><strong>${Math.round(ear.index / ear.questions.length * 100)}%</strong></div>
-      <div class="progress-track"><span style="width:${ear.index / ear.questions.length * 100}%"></span></div>
+      <div class="progress-track"><span data-w="${ear.index / ear.questions.length * 100}"></span></div>
       <span class="quiz-question-topic">${ear.mode === 'custom' ? 'BÀI GIÁO VIÊN' : ear.mode === 'interval' ? 'QUÃNG' : ear.mode === 'chord' ? 'HỢP ÂM' : 'NỐT NHẠC'}</span>
       <h2>${escapeHtml(q.prompt)}</h2>
       <button class="button button-outline ear-replay" id="ear-replay">${icon('volume')} Nghe lại âm thanh</button>
       <div class="quiz-options" role="group" aria-label="Chọn đáp án">${q.options.map((opt, i) => `<button class="quiz-option ${ear.selected === i ? 'selected' : ''}" data-ear-option="${i}" aria-pressed="${ear.selected === i}"><span class="quiz-option-letter">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(opt)}</span></button>`).join('')}</div>
       <div class="quiz-question-footer"><span>${ear.selected === null ? 'Nghe rồi chọn một đáp án' : 'Có thể đổi đáp án trước khi sang câu mới'}</span><button class="button button-dark" id="ear-next">${ear.index === ear.questions.length - 1 ? 'Xem kết quả' : 'Câu tiếp'} ${icon('arrow')}</button></div>
     </div></div>`;
+  applyProgressVars($('#ear-body'));
   playEarQuestion(q);
 }
 
@@ -1755,10 +1816,10 @@ function finishEar() {
       <div class="quiz-result-hero"><div class="score-ring" id="ear-score-ring"><span>${score}<small>/100</small></span></div><div><span class="mini-label">KẾT QUẢ LUYỆN TAI</span><h2>${score >= 85 ? 'Tai nghe rất tinh!' : score >= 60 ? 'Bạn nghe khá tốt.' : 'Cứ luyện dần sẽ tiến bộ.'}</h2><p>Đúng ${correct}/${ear.questions.length} câu. Nghe lại các câu chưa đúng để ghi nhớ âm thanh.</p></div></div>
       <h3 class="answer-review-title">Đáp án và giải thích</h3>
       ${ear.questions.map((q, i) => { const a = ear.answers[i]; const ok = a?.correct; return `<div class="answer-review"><span class="answer-status ${ok ? 'correct' : 'wrong'}">${icon(ok ? 'check' : 'refresh')}</span><div><h4>${i + 1}. ${escapeHtml(q.prompt)}</h4><p>${ok ? '' : `Bạn chọn: <strong>${escapeHtml(q.options[a?.selected] || '—')}</strong>. `}Đáp án đúng: <strong>${escapeHtml(q.options[q.answer])}</strong>. ${escapeHtml(q.explanation || '')}</p></div></div>`; }).join('')}
-      <div class="quiz-result-actions"><button class="button button-dark" id="ear-retry">${icon('refresh')} Luyện lại</button><button class="button button-outline" data-view-link="karaoke">Sang karaoke ${icon('arrow')}</button>${currentUser && currentUser.role === 'student' ? `<button class="button button-lime" id="ear-submit">${icon('check')} Nộp bài</button>` : ''}</div>
+      <div class="quiz-result-actions"><button class="button button-dark" id="ear-retry">${icon('refresh')} Luyện lại</button><a class="button button-outline" href="student-song-library.html">Sang karaoke ${icon('arrow')}</a>${currentUser && currentUser.role === 'student' ? `<button class="button button-lime" id="ear-submit">${icon('check')} Nộp bài</button>` : ''}</div>
     </div></div>`;
   lastResult = { kind: 'ear', title: `Luyện tai · ${ear.mode}`, score, detail: `${correct}/${ear.questions.length} câu đúng` };
-  $('#ear-score-ring').style.background = `conic-gradient(#d7f47b ${score * 3.6}deg, #253027 ${score * 3.6}deg)`;
+  $('#ear-score-ring').style.setProperty('--deg', `${score * 3.6}deg`);
 }
 
 function stopEar() {
@@ -1834,28 +1895,29 @@ function finishRhythm() {
   $('#rhythm-status').textContent = 'Hoàn thành!';
   $('#rhythm-result').hidden = false;
   lastResult = { kind: 'rhythm', title: 'Gõ theo nhịp', score, detail: `${r.taps.length}/${r.count} tiếng · lệch ${(avg * 1000).toFixed(0)} ms` };
-  $('#rhythm-result').innerHTML = `<div class="result-score"><strong>${score}<small style="font-size:12px;color:var(--site-muted)">/100</small></strong><span>${score >= 85 ? 'Nhịp rất chắc!' : score >= 60 ? 'Khá đều' : 'Thử lại chậm hơn'}</span></div><p>Bạn gõ ${r.taps.length}/${r.count} tiếng, lệch trung bình ${(avg * 1000).toFixed(0)} ms. Hãy thả lỏng và gõ đều theo tiếng click.</p>`
+  $('#rhythm-result').innerHTML = `<div class="result-score"><strong>${score}<small class="score-unit">/100</small></strong><span>${score >= 85 ? 'Nhịp rất chắc!' : score >= 60 ? 'Khá đều' : 'Thử lại chậm hơn'}</span></div><p>Bạn gõ ${r.taps.length}/${r.count} tiếng, lệch trung bình ${(avg * 1000).toFixed(0)} ms. Hãy thả lỏng và gõ đều theo tiếng click.</p>`
     + (currentUser && currentUser.role === 'student' ? `<div class="practice-actions"><button class="button button-outline" id="rhythm-submit">${icon('check')} Nộp bài cho giáo viên</button></div>` : '');
   ear.rhythm = null;
 }
 
 // ===== Teacher studio =====
-let teacherTab = 'dashboard';
 function renderTeacher() {
-  const tabs = [['dashboard', 'Tổng quan'], ['songs', 'Thư viện bài hát'], ['listening', 'Bài tập nghe'], ['lessons', 'Bài giảng nhạc lý'], ['grading', 'Chấm bài nộp'], ['analysis', 'Phân tích lớp']];
+  const tabs = [['teacher-dashboard', 'Tổng quan'], ['teacher-songs', 'Thư viện bài hát'], ['teacher-listening', 'Bài tập nghe'], ['teacher-grading', 'Chấm bài nộp'], ['teacher-lessons', 'Bài giảng nhạc lý'], ['teacher-analysis', 'Phân tích lớp']];
   $('#teacher-app').innerHTML = `
-    <div class="teacher-tabs segmented" role="tablist">${tabs.map(([id, label]) => `<button class="segment ${teacherTab === id ? 'active' : ''}" role="tab" aria-selected="${teacherTab === id}" data-teacher-tab="${id}">${label}</button>`).join('')}</div>
-    <div id="teacher-body"></div>`;
-  if (teacherTab === 'songs') renderTeacherSongs();
-  else if (teacherTab === 'listening') renderTeacherListening();
-  else if (teacherTab === 'lessons') renderTeacherLessons();
-  else if (teacherTab === 'grading') renderTeacherGrading();
-  else if (teacherTab === 'analysis') renderTeacherAnalysis();
+    <nav class="teacher-tabs segmented" aria-label="Công cụ giáo viên">${tabs.map(([id, label]) => `<a class="segment ${PAGE === id ? 'active' : ''}" href="${PAGES[id].file}" ${PAGE === id ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+    <div id="teacher-body"><p class="state-loading" role="status">Đang tải…</p></div>`;
+  if (PAGE === 'teacher-songs') renderTeacherSongs();
+  else if (PAGE === 'teacher-listening') renderTeacherListening();
+  else if (PAGE === 'teacher-lessons') renderTeacherLessons();
+  else if (PAGE === 'teacher-grading') renderTeacherGrading();
+  else if (PAGE === 'teacher-analysis') renderTeacherAnalysis();
   else renderTeacherDashboard();
 }
 
 function renderTeacherSongs() {
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="teacher-grid">
       <div class="teacher-list-panel">
         <div class="teacher-list-head"><span>BÀI HÁT ĐÃ TẠO (${content.songs.length})</span><button class="button button-lime" id="song-new">${icon('star')} Thêm bài</button></div>
@@ -1943,7 +2005,9 @@ function saveSongForm() {
 }
 
 function renderTeacherListening() {
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="teacher-grid">
       <div class="teacher-list-panel">
         <div class="teacher-list-head"><span>BÀI TẬP NGHE (${content.listening.length})</span><button class="button button-lime" id="listen-new">${icon('star')} Thêm bài</button></div>
@@ -2018,7 +2082,9 @@ function saveListenForm() {
 }
 
 function renderTeacherLessons() {
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="teacher-grid">
       <div class="teacher-list-panel">
         <div class="teacher-list-head"><span>BÀI GIẢNG (${content.lessons.length})</span><button class="button button-lime" id="tlesson-new">${icon('star')} Soạn bài</button></div>
@@ -2088,7 +2154,6 @@ function syncCustomLessons() {
 }
 
 // ===== Admin =====
-let adminTab = 'users';
 function renderAdmin() {
   const users = loadUsers();
   const counts = { student: 0, teacher: 0, admin: 0 };
@@ -2101,17 +2166,19 @@ function renderAdmin() {
       <div class="stat-item"><span class="stat-icon lavender">${icon('music')}</span><span><small>NỘI DUNG GIÁO VIÊN</small><strong>${content.songs.length + content.listening.length + content.lessons.length}</strong></span></div>
       <div class="stat-item"><span class="stat-icon blue">${icon('clipboard')}</span><span><small>BÀI CHỜ CHẤM</small><strong>${pending}</strong></span></div>
     </div>
-    <div class="teacher-tabs segmented" role="tablist">
-      <button class="segment ${adminTab === 'users' ? 'active' : ''}" role="tab" aria-selected="${adminTab === 'users'}" data-admin-tab="users">Người dùng & lớp</button>
-      <button class="segment ${adminTab === 'catalog' ? 'active' : ''}" role="tab" aria-selected="${adminTab === 'catalog'}" data-admin-tab="catalog">Danh mục thư viện</button>
-    </div>
-    <div id="admin-body"></div>`;
-  if (adminTab === 'catalog') renderAdminCatalog();
+    <nav class="teacher-tabs segmented" aria-label="Công cụ quản trị">
+      <a class="segment ${PAGE === 'admin-users' ? 'active' : ''}" href="${PAGES['admin-users'].file}" ${PAGE === 'admin-users' ? 'aria-current="page"' : ''}>Người dùng & lớp</a>
+      <a class="segment ${PAGE === 'admin-catalog' ? 'active' : ''}" href="${PAGES['admin-catalog'].file}" ${PAGE === 'admin-catalog' ? 'aria-current="page"' : ''}>Danh mục thư viện</a>
+    </nav>
+    <div id="admin-body"><p class="state-loading" role="status">Đang tải…</p></div>`;
+  if (PAGE === 'admin-catalog') renderAdminCatalog();
   else renderAdminUsers(users);
 }
 
 function renderAdminUsers(users) {
-  $('#admin-body').innerHTML = `
+  const adminBody = $('#admin-body');
+  if (!adminBody) return;
+  adminBody.innerHTML =`
     <div class="admin-panel">
       <div class="teacher-list-head"><span>TẠO TÀI KHOẢN</span><span class="section-note">Admin cấp tài khoản & xếp lớp</span></div>
       <div class="admin-create">
@@ -2142,7 +2209,9 @@ function renderAdminUsers(users) {
 
 function renderAdminCatalog() {
   const groups = [['genres', 'THỂ LOẠI NHẠC'], ['levels', 'CẤP ĐỘ'], ['classes', 'LỚP HỌC']];
-  $('#admin-body').innerHTML = `<div class="catalog-grid">${groups.map(([key, label]) => `
+  const adminBody = $('#admin-body');
+  if (!adminBody) return;
+  adminBody.innerHTML =`<div class="catalog-grid">${groups.map(([key, label]) => `
     <div class="admin-panel">
       <div class="teacher-list-head"><span>${label} (${content.catalog[key].length})</span></div>
       <div class="catalog-add"><input class="text-input" id="cat-new-${key}" placeholder="Thêm ${label.toLowerCase()}"><button class="button button-outline" data-cat-add="${key}">${icon('star')} Thêm</button></div>
@@ -2254,8 +2323,8 @@ function openAccountDialog() {
       <div><small>ĐIỂM TAI</small><strong>${progress.earBest}</strong></div>
     </div>
     <div class="account-links">
-      ${currentUser.role !== 'student' ? `<button class="button button-outline button-full" data-view-link="teacher">${icon('book')} Studio giáo viên</button>` : ''}
-      ${currentUser.role === 'admin' ? `<button class="button button-outline button-full" data-view-link="admin">${icon('target')} Trang quản trị</button>` : ''}
+      ${currentUser.role !== 'student' ? `<a class="button button-outline button-full" href="teacher-dashboard.html">${icon('book')} Studio giáo viên</a>` : ''}
+      ${currentUser.role === 'admin' ? `<a class="button button-outline button-full" href="admin-user-management.html">${icon('target')} Trang quản trị</a>` : ''}
       <button class="button button-ghost-dark button-full" id="logout-button">${icon('stop')} Đăng xuất</button>
     </div>`;
   if (!dialog.open) dialog.showModal();
@@ -2283,7 +2352,7 @@ async function submitAuth(event) {
     }
     applyAuthState();
     closeDialogs();
-    renderProgress();
+    refreshPage();
   } catch (e) {
     errorEl.textContent = e.message;
     errorEl.hidden = false;
@@ -2296,21 +2365,22 @@ async function submitAuth(event) {
 // ===== Navigation =====
 function renderNav() {
   const primary = [['home', 'home', 'Tổng quan'], ['learn', 'book', 'Học nhạc'], ['practice', 'mic', 'Luyện giọng'], ['karaoke', 'music', 'Karaoke'], ['ear', 'headphones', 'Luyện tai'], ['instruments', 'piano', 'Nhạc cụ'], ['quiz', 'clipboard', 'Kiểm tra']];
-  $('#main-nav').innerHTML = primary.map(([view, ic, label]) => `<button class="nav-item ${currentView() === view ? 'active' : ''}" data-view="${view}"><svg><use href="#i-${ic}"/></svg><span>${label}</span>${view === 'learn' ? `<span class="nav-count">${lessons.length}</span>` : ''}${view === 'practice' ? '<span class="nav-dot"></span>' : ''}</button>`).join('')
-    + `<button class="nav-item" data-view="teacher" data-min-role="teacher" hidden><svg><use href="#i-book"/></svg><span>Studio giáo viên</span></button>`
-    + `<button class="nav-item" data-view="admin" data-min-role="admin" hidden><svg><use href="#i-target"/></svg><span>Quản trị</span></button>`;
+  const link = (view, ic, label, extra = '') => `<a class="nav-item ${PAGE === view ? 'active' : ''}" href="${PAGES[view].file}" ${PAGE === view ? 'aria-current="page"' : ''}><svg><use href="#i-${ic}"/></svg><span>${label}</span>${extra}</a>`;
+  $('#main-nav').innerHTML = primary.map(([view, ic, label]) => link(view, ic, label, view === 'learn' ? `<span class="nav-count">${lessons.length}</span>` : view === 'practice' ? '<span class="nav-dot"></span>' : '')).join('')
+    + `<a class="nav-item ${PAGE.startsWith('teacher') ? 'active' : ''}" href="${PAGES['teacher-dashboard'].file}" data-min-role="teacher" hidden><svg><use href="#i-book"/></svg><span>Studio giáo viên</span></a>`
+    + `<a class="nav-item ${PAGE.startsWith('admin') ? 'active' : ''}" href="${PAGES['admin-users'].file}" data-min-role="admin" hidden><svg><use href="#i-target"/></svg><span>Quản trị</span></a>`;
   const mobilePrimary = [['home', 'home', 'Tổng quan'], ['learn', 'book', 'Học'], ['practice', 'mic', 'Luyện hát'], ['karaoke', 'music', 'Karaoke']];
-  $('#mobile-nav').innerHTML = mobilePrimary.map(([view, ic, label]) => `<button data-view="${view}"><svg><use href="#i-${ic}"/></svg><span>${label}</span></button>`).join('') + `<button id="more-button"><svg><use href="#i-menu"/></svg><span>Khác</span></button>`;
+  $('#mobile-nav').innerHTML = mobilePrimary.map(([view, ic, label]) => `<a class="${PAGE === view ? 'active' : ''}" href="${PAGES[view].file}" ${PAGE === view ? 'aria-current="page"' : ''}><svg><use href="#i-${ic}"/></svg><span>${label}</span></a>`).join('') + `<button id="more-button"><svg><use href="#i-menu"/></svg><span>Khác</span></button>`;
 }
 
 function openMoreDialog() {
-  const items = [['ear', 'headphones', 'Luyện tai & nhịp'], ['instruments', 'piano', 'Nhạc cụ ảo'], ['quiz', 'clipboard', 'Kiểm tra']];
-  if (currentUser && currentUser.role !== 'student') items.push(['teacher', 'book', 'Studio giáo viên']);
-  if (currentUser && currentUser.role === 'admin') items.push(['admin', 'target', 'Quản trị']);
+  const items = [['ear', 'headphones', 'Luyện tai & nhịp'], ['instruments', 'piano', 'Nhạc cụ ảo'], ['quiz', 'clipboard', 'Kiểm tra'], ['feedback', 'star', 'Góp ý thư viện']];
+  if (currentUser && currentUser.role !== 'student') items.push(['teacher-dashboard', 'book', 'Studio giáo viên']);
+  if (currentUser && currentUser.role === 'admin') items.push(['admin-users', 'target', 'Quản trị']);
   $('#more-dialog').innerHTML = `
     <button class="dialog-close" id="close-more" aria-label="Đóng">×</button>
     <p class="eyebrow">KHÁM PHÁ THÊM</p><h2>Bạn muốn đi đâu?</h2>
-    <div class="more-list">${items.map(([view, ic, label]) => `<button class="more-item" data-view-link="${view}"><svg><use href="#i-${ic}"/></svg><span>${label}</span>${icon('chevron')}</button>`).join('')}
+    <div class="more-list">${items.map(([view, ic, label]) => `<a class="more-item" href="${PAGES[view].file}"><svg><use href="#i-${ic}"/></svg><span>${label}</span>${icon('chevron')}</a>`).join('')}
     <button class="more-item" id="more-account"><svg><use href="#i-user"/></svg><span>${currentUser ? 'Tài khoản của bạn' : 'Đăng nhập / Đăng ký'}</span>${icon('chevron')}</button></div>`;
   if (!$('#more-dialog').open) $('#more-dialog').showModal();
 }
@@ -2403,7 +2473,9 @@ function renderTeacherDashboard() {
   const users = loadUsers();
   const students = users.filter((u) => u.role === 'student').length;
   const pending = content.submissions.filter((s) => s.status === 'pending').length;
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="admin-stats">
       <div class="stat-item"><span class="stat-icon lime">${icon('user')}</span><span><small>HỌC SINH</small><strong>${students}</strong></span></div>
       <div class="stat-item"><span class="stat-icon peach">${icon('music')}</span><span><small>BÀI HÁT</small><strong>${content.songs.length}</strong></span></div>
@@ -2422,7 +2494,9 @@ function renderTeacherDashboard() {
 
 function renderTeacherGrading() {
   const subs = content.submissions.filter((s) => gradingFilter === 'all' ? true : s.status === gradingFilter);
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="teacher-list-head"><span>BÀI NỘP CỦA HỌC SINH (${subs.length})</span>
       <select id="grading-filter" aria-label="Lọc trạng thái">
         ${[['all', 'Tất cả'], ['pending', 'Đang chờ'], ['approved', 'Hoàn thành'], ['rejected', 'Bị từ chối'], ['cancelled', 'Đã hủy']].map(([v, l]) => `<option value="${v}" ${gradingFilter === v ? 'selected' : ''}>${l}</option>`).join('')}
@@ -2467,7 +2541,9 @@ function renderTeacherAnalysis() {
     const pass = Math.round(list.filter((s) => s.score >= 70).length / list.length * 100);
     return { cls, count: list.length, pitch, rhythm, ear, pass };
   });
-  $('#teacher-body').innerHTML = `
+  const teacherBody = $('#teacher-body');
+  if (!teacherBody) return;
+  teacherBody.innerHTML =`
     <div class="teacher-list-head"><span>MỨC ĐẠT CHUẨN CAO ĐỘ / NHỊP THEO LỚP</span><span class="section-note">Chuẩn đạt: điểm ≥ 70</span></div>
     ${rows.length ? `<div class="analysis-table-wrap"><table class="analysis-table">
       <thead><tr><th>Lớp</th><th>Bài nộp</th><th>Cao độ (hát)</th><th>Nhịp (gõ)</th><th>Tai nghe</th><th>Tỉ lệ đạt</th></tr></thead>
@@ -2482,116 +2558,139 @@ function bindEvents() {
     main.focus({ preventScroll: true });
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $$('[data-view]').forEach((button) => button.addEventListener('click', () => switchView(button.dataset.view)));
   document.addEventListener('click', (event) => {
-    const viewLink = event.target.closest('[data-view-link]');
-    if (viewLink) {
-      event.preventDefault();
-      closeDialogs();
-      switchView(viewLink.dataset.viewLink, viewLink.dataset.lessonShortcut === undefined ? {} : { lesson: Number(viewLink.dataset.lessonShortcut) });
+    const lessonButton = event.target.closest('[data-lesson]');
+    if (lessonButton) {
+      const index = Number(lessonButton.dataset.lesson);
+      if (PAGE === 'learn') { renderLesson(index); $('.lesson-reader').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else switchView('learn', { lesson: index });
       return;
     }
-    const lessonButton = event.target.closest('[data-lesson]');
-    if (lessonButton) { switchView('learn', { lesson: Number(lessonButton.dataset.lesson) }); return; }
     const lessonNav = event.target.closest('[data-lesson-nav]');
     if (lessonNav && !lessonNav.disabled) { renderLesson(Number(lessonNav.dataset.lessonNav)); $('.lesson-reader').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
-  $('#continue-learning').addEventListener('click', () => {
-    const next = lessons.findIndex((_, index) => !progress.completedLessons.includes(index));
-    switchView('learn', { lesson: next === -1 ? 0 : next });
-  });
-  $('#lesson-content').addEventListener('click', (event) => {
-    const noteButton = event.target.closest('[data-midi]');
-    if (noteButton) {
-      playTone(Number(noteButton.dataset.midi), 0.75, 0, 'sine', 0.14);
-      noteButton.classList.add('playing');
-      setTimeout(() => noteButton.classList.remove('playing'), 350);
-    }
-    const rhythmButton = event.target.closest('[data-beats]');
-    if (rhythmButton) playRhythm(Number(rhythmButton.dataset.beats));
-    const chordButton = event.target.closest('[data-chord]');
-    if (chordButton) playChord(chordButton.dataset.chord);
-    const drumDemo = event.target.closest('[data-drum-demo]');
-    if (drumDemo) { playDrumSound(drumDemo.dataset.drumDemo); drumDemo.classList.add('playing'); setTimeout(() => drumDemo.classList.remove('playing'), 300); }
-    const drumPattern = event.target.closest('[data-drum-pattern]');
-    if (drumPattern) { playDrumPattern(drumPattern.dataset.drumPattern); drumPattern.classList.add('playing'); setTimeout(() => drumPattern.classList.remove('playing'), 1600); }
-    if (event.target.closest('[data-demo-breathe]')) startBreathingDemo(event.target.closest('[data-demo-breathe]'));
-    if (event.target.closest('#complete-lesson')) {
-      if (!progress.completedLessons.includes(currentLesson)) {
-        progress.completedLessons.push(currentLesson);
-        saveProgress();
-        renderProgress();
-        renderRoadmap();
-        renderLesson(currentLesson);
-        showToast('Đã hoàn thành bài học. Tiến độ của bạn đã được lưu.');
-      } else showToast('Bạn đã hoàn thành bài học này.');
-    }
-  });
-  $('#quick-mic').addEventListener('click', async () => { if (mic.active) stopMic(); else await startMic(); });
-  $('#quick-practice-link').addEventListener('click', () => switchView('practice'));
-  $$('[data-practice-mode]').forEach((button) => button.addEventListener('click', () => setPracticeMode(button.dataset.practiceMode)));
-  $$('[data-learn-track]').forEach((button) => button.addEventListener('click', () => setLearnTrack(button.dataset.learnTrack)));
-  $('#hear-target').addEventListener('click', () => playTone(Number($('.note-chip.active')?.dataset.midi || 60), 0.8, 0, 'sine', 0.13));
-  $('#start-practice').addEventListener('click', startPractice);
-  $('#stop-practice').addEventListener('click', stopPractice);
-  $('#note-selector').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-midi]');
-    if (!button) return;
-    $$('#note-selector .note-chip').forEach((chip) => chip.classList.toggle('active', chip === button));
-    $('#target-name').textContent = noteLabel(Number(button.dataset.midi));
-    updateStageTarget();
-  });
-  $('#melody-select').addEventListener('change', renderMelodyPreview);
-  $('#hear-melody').addEventListener('click', playMelodyReference);
-  $$('[data-instrument]').forEach((button) => button.addEventListener('click', () => setInstrument(button.dataset.instrument)));
-  $('#octave-down').addEventListener('click', () => { pianoOctave--; renderPiano(); });
-  $('#octave-up').addEventListener('click', () => { pianoOctave++; renderPiano(); });
-  $('#piano-keyboard').addEventListener('pointerdown', (event) => {
-    const key = event.target.closest('.piano-key');
-    if (!key) return;
-    event.preventDefault();
-    playPianoNote(Number(key.dataset.midi));
-  });
-  $('#piano-keyboard').addEventListener('pointerup', (event) => event.target.closest('.piano-key')?.classList.remove('active'));
-  $('#piano-keyboard').addEventListener('pointerleave', (event) => event.target.closest('.piano-key')?.classList.remove('active'));
-  $('#piano-keyboard').addEventListener('click', (event) => {
-    const key = event.target.closest('.piano-key');
-    if (key && event.detail === 0) playPianoNote(Number(key.dataset.midi));
-  });
-  $('#chord-buttons').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-chord]');
-    if (button) playChord(button.dataset.chord);
-  });
-  $('#drum-grid').addEventListener('pointerdown', (event) => {
-    const pad = event.target.closest('[data-drum]');
-    if (!pad) return;
-    event.preventDefault();
-    playDrum(pad.dataset.drum);
-  });
-  $('#drum-grid').addEventListener('click', (event) => {
-    const pad = event.target.closest('[data-drum]');
-    if (pad && event.detail === 0) playDrum(pad.dataset.drum);
-  });
-  $('#bpm-slider').addEventListener('input', (event) => setBpm(event.target.value));
-  $('#bpm-number').addEventListener('change', (event) => setBpm(event.target.value));
-  $('#time-signature').addEventListener('change', (event) => { metronome.beats = Number(event.target.value); metronome.beat = 0; renderBeats(); });
-  $('#metronome-toggle').addEventListener('click', () => metronome.running ? stopMetronome() : startMetronome());
-  $('#tap-tempo').addEventListener('click', () => {
-    const now = performance.now();
-    metronome.taps = metronome.taps.filter((time) => now - time < 2200);
-    metronome.taps.push(now);
-    if (metronome.taps.length > 1) {
-      const intervals = metronome.taps.slice(1).map((time, index) => time - metronome.taps[index]);
-      const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
-      setBpm(60000 / average);
-    }
-  });
-  $('#instrument-volume').addEventListener('input', (event) => {
-    instrumentVolume = Number(event.target.value) / 100;
-    if (instrumentBus) instrumentBus.gain.setTargetAtTime(instrumentVolume, audioContext.currentTime, 0.02);
-    $('#volume-value').textContent = `${event.target.value}%`;
-  });
-  $('#quiz-app').addEventListener('click', (event) => {
+
+  // Home
+  if ($('#quick-mic')) {
+    $('#quick-mic').addEventListener('click', async () => { if (mic.active) stopMic(); else await startMic(); });
+    $('#quick-practice-link').addEventListener('click', () => switchView('practice'));
+    $('#continue-learning').addEventListener('click', () => {
+      const next = lessons.findIndex((_, index) => !progress.completedLessons.includes(index));
+      switchView('learn', { lesson: next === -1 ? 0 : next });
+    });
+    $('#home-submissions').addEventListener('click', (event) => {
+      const w = event.target.closest('[data-sub-withdraw]');
+      if (w) withdrawSubmission(w.dataset.subWithdraw);
+    });
+  }
+
+  // Guest & student feedback
+  if ($('#feedback-submit')) $('#feedback-submit').addEventListener('click', addSuggestion);
+
+  // Learning
+  if ($('#lesson-content')) {
+    $('#lesson-content').addEventListener('click', (event) => {
+      const noteButton = event.target.closest('[data-midi]');
+      if (noteButton) {
+        playTone(Number(noteButton.dataset.midi), 0.75, 0, 'sine', 0.14);
+        noteButton.classList.add('playing');
+        setTimeout(() => noteButton.classList.remove('playing'), 350);
+      }
+      const rhythmButton = event.target.closest('[data-beats]');
+      if (rhythmButton) playRhythm(Number(rhythmButton.dataset.beats));
+      const chordButton = event.target.closest('[data-chord]');
+      if (chordButton) playChord(chordButton.dataset.chord);
+      const drumDemo = event.target.closest('[data-drum-demo]');
+      if (drumDemo) { playDrumSound(drumDemo.dataset.drumDemo); drumDemo.classList.add('playing'); setTimeout(() => drumDemo.classList.remove('playing'), 300); }
+      const drumPattern = event.target.closest('[data-drum-pattern]');
+      if (drumPattern) { playDrumPattern(drumPattern.dataset.drumPattern); drumPattern.classList.add('playing'); setTimeout(() => drumPattern.classList.remove('playing'), 1600); }
+      if (event.target.closest('[data-demo-breathe]')) startBreathingDemo(event.target.closest('[data-demo-breathe]'));
+      if (event.target.closest('#complete-lesson')) {
+        if (!progress.completedLessons.includes(currentLesson)) {
+          progress.completedLessons.push(currentLesson);
+          saveProgress();
+          renderProgress();
+          renderRoadmap();
+          renderLesson(currentLesson);
+          showToast('Đã hoàn thành bài học. Tiến độ của bạn đã được lưu.');
+        } else showToast('Bạn đã hoàn thành bài học này.');
+      }
+    });
+    $$('[data-learn-track]').forEach((button) => button.addEventListener('click', () => setLearnTrack(button.dataset.learnTrack)));
+  }
+
+  // Voice practice
+  if ($('#start-practice')) {
+    $$('[data-practice-mode]').forEach((button) => button.addEventListener('click', () => setPracticeMode(button.dataset.practiceMode)));
+    $('#hear-target').addEventListener('click', () => playTone(Number($('.note-chip.active')?.dataset.midi || 60), 0.8, 0, 'sine', 0.13));
+    $('#start-practice').addEventListener('click', startPractice);
+    $('#stop-practice').addEventListener('click', stopPractice);
+    $('#note-selector').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-midi]');
+      if (!button) return;
+      $$('#note-selector .note-chip').forEach((chip) => chip.classList.toggle('active', chip === button));
+      $('#target-name').textContent = noteLabel(Number(button.dataset.midi));
+      updateStageTarget();
+    });
+    $('#melody-select').addEventListener('change', renderMelodyPreview);
+    $('#hear-melody').addEventListener('click', playMelodyReference);
+  }
+
+  // Instruments
+  if ($('#piano-keyboard')) {
+    $$('[data-instrument]').forEach((button) => button.addEventListener('click', () => setInstrument(button.dataset.instrument)));
+    $('#octave-down').addEventListener('click', () => { pianoOctave--; renderPiano(); });
+    $('#octave-up').addEventListener('click', () => { pianoOctave++; renderPiano(); });
+    $('#piano-keyboard').addEventListener('pointerdown', (event) => {
+      const key = event.target.closest('.piano-key');
+      if (!key) return;
+      event.preventDefault();
+      playPianoNote(Number(key.dataset.midi));
+    });
+    $('#piano-keyboard').addEventListener('pointerup', (event) => event.target.closest('.piano-key')?.classList.remove('active'));
+    $('#piano-keyboard').addEventListener('pointerleave', (event) => event.target.closest('.piano-key')?.classList.remove('active'));
+    $('#piano-keyboard').addEventListener('click', (event) => {
+      const key = event.target.closest('.piano-key');
+      if (key && event.detail === 0) playPianoNote(Number(key.dataset.midi));
+    });
+    $('#chord-buttons').innerHTML = Object.keys(chords).map((name) => `<button data-chord="${name}">${name}</button>`).join('');
+    $('#chord-buttons').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-chord]');
+      if (button) playChord(button.dataset.chord);
+    });
+    $('#drum-grid').addEventListener('pointerdown', (event) => {
+      const pad = event.target.closest('[data-drum]');
+      if (!pad) return;
+      event.preventDefault();
+      playDrum(pad.dataset.drum);
+    });
+    $('#drum-grid').addEventListener('click', (event) => {
+      const pad = event.target.closest('[data-drum]');
+      if (pad && event.detail === 0) playDrum(pad.dataset.drum);
+    });
+    $('#bpm-slider').addEventListener('input', (event) => setBpm(event.target.value));
+    $('#bpm-number').addEventListener('change', (event) => setBpm(event.target.value));
+    $('#time-signature').addEventListener('change', (event) => { metronome.beats = Number(event.target.value); metronome.beat = 0; renderBeats(); });
+    $('#metronome-toggle').addEventListener('click', () => metronome.running ? stopMetronome() : startMetronome());
+    $('#tap-tempo').addEventListener('click', () => {
+      const now = performance.now();
+      metronome.taps = metronome.taps.filter((time) => now - time < 2200);
+      metronome.taps.push(now);
+      if (metronome.taps.length > 1) {
+        const intervals = metronome.taps.slice(1).map((time, index) => time - metronome.taps[index]);
+        const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+        setBpm(60000 / average);
+      }
+    });
+    $('#instrument-volume').addEventListener('input', (event) => {
+      instrumentVolume = Number(event.target.value) / 100;
+      if (instrumentBus) instrumentBus.gain.setTargetAtTime(instrumentVolume, audioContext.currentTime, 0.02);
+      $('#volume-value').textContent = `${event.target.value}%`;
+    });
+  }
+
+  // Quiz
+  if ($('#quiz-app')) $('#quiz-app').addEventListener('click', (event) => {
     if (event.target.closest('#quiz-start')) { startQuiz(); return; }
     const option = event.target.closest('[data-quiz-option]');
     if (option) { selectQuizOption(Number(option.dataset.quizOption)); return; }
@@ -2600,26 +2699,28 @@ function bindEvents() {
   });
 
   // Karaoke
-  $('#karaoke-app').addEventListener('click', (event) => {
-    if (event.target.closest('#karaoke-play')) { startKaraoke(); return; }
-    if (event.target.closest('#karaoke-stop')) { stopKaraoke(); return; }
-    if (event.target.closest('#karaoke-submit')) { const btn = event.target.closest('#karaoke-submit'); if (submitResult()) { btn.disabled = true; btn.innerHTML = `${icon('check')} Đã nộp · chờ chấm`; } return; }
-    const card = event.target.closest('[data-song]');
-    if (card) loadKaraokeSong(card.dataset.song);
-  });
-  $('#karaoke-app').addEventListener('change', (event) => {
-    if (event.target.id === 'karaoke-select') loadKaraokeSong(event.target.value);
-    if (event.target.id === 'karaoke-guide') karaoke.guide = event.target.checked;
-    if (event.target.id === 'karaoke-sing') karaoke.sing = event.target.checked;
-    if (event.target.id === 'library-genre') { libFilter.genre = event.target.value; renderKaraokeLibrary(); }
-    if (event.target.id === 'library-level') { libFilter.level = event.target.value; renderKaraokeLibrary(); }
-  });
-  $('#karaoke-app').addEventListener('input', (event) => {
-    if (event.target.id === 'library-search') { libFilter.q = event.target.value; renderKaraokeLibrary(); }
-  });
+  if ($('#karaoke-app')) {
+    $('#karaoke-app').addEventListener('click', (event) => {
+      if (event.target.closest('#karaoke-play')) { startKaraoke(); return; }
+      if (event.target.closest('#karaoke-stop')) { stopKaraoke(); return; }
+      if (event.target.closest('#karaoke-submit')) { const btn = event.target.closest('#karaoke-submit'); if (submitResult()) { btn.disabled = true; btn.innerHTML = `${icon('check')} Đã nộp · chờ chấm`; } return; }
+      const card = event.target.closest('[data-song]');
+      if (card) loadKaraokeSong(card.dataset.song);
+    });
+    $('#karaoke-app').addEventListener('change', (event) => {
+      if (event.target.id === 'karaoke-select') loadKaraokeSong(event.target.value);
+      if (event.target.id === 'karaoke-guide') karaoke.guide = event.target.checked;
+      if (event.target.id === 'karaoke-sing') karaoke.sing = event.target.checked;
+      if (event.target.id === 'library-genre') { libFilter.genre = event.target.value; renderKaraokeLibrary(); }
+      if (event.target.id === 'library-level') { libFilter.level = event.target.value; renderKaraokeLibrary(); }
+    });
+    $('#karaoke-app').addEventListener('input', (event) => {
+      if (event.target.id === 'library-search') { libFilter.q = event.target.value; renderKaraokeLibrary(); }
+    });
+  }
 
   // Ear training
-  $('#ear-app').addEventListener('click', (event) => {
+  if ($('#ear-app')) $('#ear-app').addEventListener('click', (event) => {
     const mode = event.target.closest('[data-ear-mode]');
     if (mode) { stopEar(); ear.mode = mode.dataset.earMode; ear.started = false; ear.finished = false; renderEar(); return; }
     if (event.target.closest('#ear-start')) { startEar(); return; }
@@ -2635,71 +2736,64 @@ function bindEvents() {
   });
 
   // Teacher studio
-  $('#teacher-app').addEventListener('click', (event) => {
-    const tab = event.target.closest('[data-teacher-tab]');
-    if (tab) { teacherTab = tab.dataset.teacherTab; renderTeacher(); return; }
-    if (event.target.closest('#song-new')) { renderSongEditor(null); return; }
-    if (event.target.closest('#song-preview')) { previewSongForm(); return; }
-    if (event.target.closest('#song-save')) { saveSongForm(); return; }
-    const songEdit = event.target.closest('[data-song-edit]');
-    if (songEdit) { renderSongEditor(content.songs.find((s) => s.id === songEdit.dataset.songEdit)); return; }
-    const songDelete = event.target.closest('[data-song-delete]');
-    if (songDelete) { if (confirm('Xóa bài hát này khỏi thư viện?')) { content.songs = content.songs.filter((s) => s.id !== songDelete.dataset.songDelete); saveContent(); renderTeacherSongs(); showToast('Đã xóa bài hát.'); } return; }
-    const songArchive = event.target.closest('[data-song-archive]');
-    if (songArchive) { const s = content.songs.find((x) => x.id === songArchive.dataset.songArchive); if (s) { s.archived = !s.archived; saveContent(); renderTeacherSongs(); showToast(s.archived ? 'Đã lưu trữ bài hát (ẩn khỏi học sinh).' : 'Đã bỏ lưu trữ, bài hát hiển thị lại.'); } return; }
-    const suggApprove = event.target.closest('[data-sugg-approve]');
-    if (suggApprove) { reviewSuggestion(suggApprove.dataset.suggApprove, 'approved'); return; }
-    const suggReject = event.target.closest('[data-sugg-reject]');
-    if (suggReject) { reviewSuggestion(suggReject.dataset.suggReject, 'rejected'); return; }
-    const gradeApprove = event.target.closest('[data-grade-approve]');
-    if (gradeApprove) { gradeSubmission(gradeApprove.dataset.gradeApprove, 'approved'); return; }
-    const gradeReject = event.target.closest('[data-grade-reject]');
-    if (gradeReject) { gradeSubmission(gradeReject.dataset.gradeReject, 'rejected'); return; }
-    if (event.target.closest('#listen-new')) { renderListenEditor(null); return; }
-    if (event.target.closest('#listen-preview')) { const kind = $('#listen-kind').value; playCustomAudio({ kind, root: Number($('#listen-root').value), value: kind === 'interval' ? Number($('#listen-value').value) : $('#listen-value')?.value }); return; }
-    if (event.target.closest('#listen-save')) { saveListenForm(); return; }
-    const listenEdit = event.target.closest('[data-listen-edit]');
-    if (listenEdit) { renderListenEditor(content.listening.find((l) => l.id === listenEdit.dataset.listenEdit)); return; }
-    const listenDelete = event.target.closest('[data-listen-delete]');
-    if (listenDelete) { if (confirm('Xóa bài tập nghe này?')) { content.listening = content.listening.filter((l) => l.id !== listenDelete.dataset.listenDelete); saveContent(); renderTeacherListening(); showToast('Đã xóa bài nghe.'); } return; }
-    if (event.target.closest('#tlesson-new')) { renderTLessonEditor(null); return; }
-    if (event.target.closest('#tlesson-save')) { saveTLessonForm(); return; }
-    const tEdit = event.target.closest('[data-tlesson-edit]');
-    if (tEdit) { renderTLessonEditor(content.lessons.find((l) => l.id === tEdit.dataset.tlessonEdit)); return; }
-    const tDelete = event.target.closest('[data-tlesson-delete]');
-    if (tDelete) { if (confirm('Xóa bài giảng này?')) { content.lessons = content.lessons.filter((l) => l.id !== tDelete.dataset.tlessonDelete); saveContent(); syncCustomLessons(); renderTeacherLessons(); showToast('Đã xóa bài giảng.'); } return; }
-  });
-  $('#teacher-app').addEventListener('change', (event) => {
-    if (event.target.id === 'listen-kind') syncListenValueField();
-    if (event.target.id === 'listen-options') syncListenAnswerOptions();
-    if (event.target.id === 'grading-filter') { gradingFilter = event.target.value; renderTeacherGrading(); }
-  });
+  if ($('#teacher-app')) {
+    $('#teacher-app').addEventListener('click', (event) => {
+      if (event.target.closest('#song-new')) { renderSongEditor(null); return; }
+      if (event.target.closest('#song-preview')) { previewSongForm(); return; }
+      if (event.target.closest('#song-save')) { saveSongForm(); return; }
+      const songEdit = event.target.closest('[data-song-edit]');
+      if (songEdit) { renderSongEditor(content.songs.find((s) => s.id === songEdit.dataset.songEdit)); return; }
+      const songDelete = event.target.closest('[data-song-delete]');
+      if (songDelete) { if (confirm('Xóa bài hát này khỏi thư viện?')) { content.songs = content.songs.filter((s) => s.id !== songDelete.dataset.songDelete); saveContent(); renderTeacherSongs(); showToast('Đã xóa bài hát.'); } return; }
+      const songArchive = event.target.closest('[data-song-archive]');
+      if (songArchive) { const s = content.songs.find((x) => x.id === songArchive.dataset.songArchive); if (s) { s.archived = !s.archived; saveContent(); renderTeacherSongs(); showToast(s.archived ? 'Đã lưu trữ bài hát (ẩn khỏi học sinh).' : 'Đã bỏ lưu trữ, bài hát hiển thị lại.'); } return; }
+      const suggApprove = event.target.closest('[data-sugg-approve]');
+      if (suggApprove) { reviewSuggestion(suggApprove.dataset.suggApprove, 'approved'); return; }
+      const suggReject = event.target.closest('[data-sugg-reject]');
+      if (suggReject) { reviewSuggestion(suggReject.dataset.suggReject, 'rejected'); return; }
+      const gradeApprove = event.target.closest('[data-grade-approve]');
+      if (gradeApprove) { gradeSubmission(gradeApprove.dataset.gradeApprove, 'approved'); return; }
+      const gradeReject = event.target.closest('[data-grade-reject]');
+      if (gradeReject) { gradeSubmission(gradeReject.dataset.gradeReject, 'rejected'); return; }
+      if (event.target.closest('#listen-new')) { renderListenEditor(null); return; }
+      if (event.target.closest('#listen-preview')) { const kind = $('#listen-kind').value; playCustomAudio({ kind, root: Number($('#listen-root').value), value: kind === 'interval' ? Number($('#listen-value').value) : $('#listen-value')?.value }); return; }
+      if (event.target.closest('#listen-save')) { saveListenForm(); return; }
+      const listenEdit = event.target.closest('[data-listen-edit]');
+      if (listenEdit) { renderListenEditor(content.listening.find((l) => l.id === listenEdit.dataset.listenEdit)); return; }
+      const listenDelete = event.target.closest('[data-listen-delete]');
+      if (listenDelete) { if (confirm('Xóa bài tập nghe này?')) { content.listening = content.listening.filter((l) => l.id !== listenDelete.dataset.listenDelete); saveContent(); renderTeacherListening(); showToast('Đã xóa bài nghe.'); } return; }
+      if (event.target.closest('#tlesson-new')) { renderTLessonEditor(null); return; }
+      if (event.target.closest('#tlesson-save')) { saveTLessonForm(); return; }
+      const tEdit = event.target.closest('[data-tlesson-edit]');
+      if (tEdit) { renderTLessonEditor(content.lessons.find((l) => l.id === tEdit.dataset.tlessonEdit)); return; }
+      const tDelete = event.target.closest('[data-tlesson-delete]');
+      if (tDelete) { if (confirm('Xóa bài giảng này?')) { content.lessons = content.lessons.filter((l) => l.id !== tDelete.dataset.tlessonDelete); saveContent(); syncCustomLessons(); renderTeacherLessons(); showToast('Đã xóa bài giảng.'); } return; }
+    });
+    $('#teacher-app').addEventListener('change', (event) => {
+      if (event.target.id === 'listen-kind') syncListenValueField();
+      if (event.target.id === 'listen-options') syncListenAnswerOptions();
+      if (event.target.id === 'grading-filter') { gradingFilter = event.target.value; renderTeacherGrading(); }
+    });
+  }
 
   // Admin
-  $('#admin-app').addEventListener('change', (event) => {
-    const role = event.target.closest('[data-user-role]');
-    if (role) changeUserRole(role.dataset.userRole, role.value);
-    const cls = event.target.closest('[data-user-class]');
-    if (cls) changeUserClass(cls.dataset.userClass, cls.value);
-  });
-  $('#admin-app').addEventListener('click', (event) => {
-    const tab = event.target.closest('[data-admin-tab]');
-    if (tab) { adminTab = tab.dataset.adminTab; renderAdmin(); return; }
-    if (event.target.closest('#admin-create')) { adminCreateUser(); return; }
-    const catAdd = event.target.closest('[data-cat-add]');
-    if (catAdd) { catalogAdd(catAdd.dataset.catAdd); return; }
-    const catRemove = event.target.closest('[data-cat-remove]');
-    if (catRemove) { catalogRemove(catRemove.dataset.catRemove, catRemove.dataset.catValue); return; }
-    const del = event.target.closest('[data-user-delete]');
-    if (del && !del.disabled) { if (confirm('Xóa tài khoản này? Hành động không thể hoàn tác.')) deleteUser(del.dataset.userDelete); }
-  });
-
-  // Home: library feedback & my submissions
-  $('#feedback-submit').addEventListener('click', addSuggestion);
-  $('#home-submissions').addEventListener('click', (event) => {
-    const w = event.target.closest('[data-sub-withdraw]');
-    if (w) withdrawSubmission(w.dataset.subWithdraw);
-  });
+  if ($('#admin-app')) {
+    $('#admin-app').addEventListener('change', (event) => {
+      const role = event.target.closest('[data-user-role]');
+      if (role) changeUserRole(role.dataset.userRole, role.value);
+      const cls = event.target.closest('[data-user-class]');
+      if (cls) changeUserClass(cls.dataset.userClass, cls.value);
+    });
+    $('#admin-app').addEventListener('click', (event) => {
+      if (event.target.closest('#admin-create')) { adminCreateUser(); return; }
+      const catAdd = event.target.closest('[data-cat-add]');
+      if (catAdd) { catalogAdd(catAdd.dataset.catAdd); return; }
+      const catRemove = event.target.closest('[data-cat-remove]');
+      if (catRemove) { catalogRemove(catRemove.dataset.catRemove, catRemove.dataset.catValue); return; }
+      const del = event.target.closest('[data-user-delete]');
+      if (del && !del.disabled) { if (confirm('Xóa tài khoản này? Hành động không thể hoàn tác.')) deleteUser(del.dataset.userDelete); }
+    });
+  }
 
   // Auth & account
   $('#account-button').addEventListener('click', openAuthDialog);
@@ -2715,18 +2809,20 @@ function bindEvents() {
     if (event.target.closest('#logout-button')) { logoutUser(); return; }
     if (event.target === $('#account-dialog')) $('#account-dialog').close();
   });
-  $('#more-button').addEventListener('click', openMoreDialog);
+  const moreButton = $('#more-button');
+  if (moreButton) moreButton.addEventListener('click', openMoreDialog);
   $('#more-dialog').addEventListener('click', (event) => {
     if (event.target.closest('#close-more')) { $('#more-dialog').close(); return; }
     if (event.target.closest('#more-account')) { $('#more-dialog').close(); openAuthDialog(); return; }
     if (event.target === $('#more-dialog')) $('#more-dialog').close();
   });
+  const deniedLogin = $('#denied-login');
+  if (deniedLogin) deniedLogin.addEventListener('click', openAuthDialog);
 
   ['#help-button', '#sidebar-help', '#footer-help'].forEach((selector) => $(selector).addEventListener('click', openHelp));
   $('#close-help').addEventListener('click', () => $('#help-dialog').close());
   $('#help-done').addEventListener('click', () => $('#help-dialog').close());
   $('#help-dialog').addEventListener('click', (event) => { if (event.target === $('#help-dialog')) $('#help-dialog').close(); });
-  window.addEventListener('popstate', () => switchView(location.hash.slice(1) || 'home', { updateHash: false }));
   document.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
     if (currentView() === 'ear' && ear.rhythm && !ear.rhythm.done && event.code === 'Space') { event.preventDefault(); tapRhythm(); return; }
@@ -2752,34 +2848,24 @@ function bindEvents() {
   });
 }
 
-function currentView() { return $('.view-panel.active')?.dataset.viewPanel || 'home'; }
+function storageAvailable() {
+  try { localStorage.setItem('melodedu-storage-test', '1'); localStorage.removeItem('melodedu-storage-test'); return true; } catch { return false; }
+}
 
 async function initialize() {
   $('#today-label').textContent = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date());
-  $('#note-selector').innerHTML = [60, 62, 64, 65, 67, 69, 71, 72].map((midi, index) => {
-    const note = frequencyToNote(midiToFrequency(midi));
-    return `<button class="note-chip ${index === 0 ? 'active' : ''}" data-midi="${midi}">${note.name}<small>${note.solfege}</small></button>`;
-  }).join('');
-  updateStageTarget();
-  $('#chord-buttons').innerHTML = Object.keys(chords).map((name) => `<button data-chord="${name}">${name}</button>`).join('');
+  if (!storageAvailable()) {
+    const alert = document.createElement('p');
+    alert.className = 'state-error';
+    alert.setAttribute('role', 'alert');
+    alert.innerHTML = `${icon('info')}<span><strong>Lỗi lưu trữ.</strong> Trình duyệt đang chặn localStorage nên tiến độ và tài khoản không thể lưu. Hãy tắt chế độ ẩn danh hoặc cho phép cookie rồi tải lại trang.</span>`;
+    $('#main-content').prepend(alert);
+  }
   syncCustomLessons();
   await ensureSeedUsers();
   currentUser = restoreSession();
-  renderNav();
-  renderProgress();
-  renderRoadmap();
-  renderLesson(currentLesson);
-  renderPiano();
-  renderDrums();
-  renderBeats();
-  renderMelodyPreview();
-  renderQuiz();
-  renderHomeFeedback();
+  refreshPage();
   bindEvents();
-  applyAuthState();
-  const initialView = location.hash.slice(1);
-  switchView(VIEW_NAMES[initialView] ? initialView : 'home', { updateHash: false });
-  history.replaceState({ view: currentView() }, '', `#${currentView()}`);
 }
 
 initialize();
