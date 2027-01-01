@@ -33,10 +33,12 @@ const PAGES = {
   'admin-classes': { file: 'admin-class-management.html', name: 'Lớp & phân công', kicker: 'QUẢN LÝ HỆ THỐNG', minRole: 'admin' }
 };
 const PAGE = PAGES[document.body.dataset.page] ? document.body.dataset.page : 'home';
+window.PAGES = PAGES;
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị viên' };
 const TRACK_LABELS = { vocal: 'Thanh nhạc', piano: 'Piano', drums: 'Trống' };
 
 let progress = loadProgress();
+Object.defineProperty(window, 'progress', { get: () => progress });
 let currentLesson = Number.isInteger(progress.lastLesson) ? clamp(progress.lastLesson, 0, 5) : 0;
 let learnTrack = 'vocal';
 let practiceMode = 'single';
@@ -1431,6 +1433,7 @@ function logoutUser() {
   try { localStorage.removeItem(SESSION_KEY); } catch { }
   currentUser = null;
   closeDialogs();
+  document.dispatchEvent(new CustomEvent('melodedu:authchange'));
   showToast('Đã đăng xuất.');
   if (PAGES[PAGE].minRole) { location.href = PAGES.home.file; return; }
   refreshPage();
@@ -2577,6 +2580,7 @@ async function submitAuth(event) {
       showToast(`Đăng nhập thành công. Chào ${currentUser.name}!`);
     }
     applyAuthState();
+    document.dispatchEvent(new CustomEvent('melodedu:authchange'));
     closeDialogs();
     refreshPage();
   } catch (e) {
