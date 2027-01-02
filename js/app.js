@@ -37,6 +37,7 @@ window.PAGES = PAGES;
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị viên' };
 const TRACK_LABELS = { vocal: 'Thanh nhạc', piano: 'Piano', drums: 'Trống' };
 
+let currentUser = null;
 let progress = loadProgress();
 Object.defineProperty(window, 'progress', { get: () => progress });
 let currentLesson = Number.isInteger(progress.lastLesson) ? clamp(progress.lastLesson, 0, 5) : 0;
@@ -45,12 +46,16 @@ let practiceMode = 'single';
 let currentInstrument = 'piano';
 let toastTimer;
 let quizState = { started: false, index: 0, selected: null, answers: [], finished: false };
-let currentUser = null;
+
+function progressScope() { return currentUser && currentUser.id ? currentUser.id : 'guest'; }
 
 function loadProgress() {
   const fallback = { completedLessons: [], practiceCount: 0, quizBest: 0, quizAttempts: [], lastLesson: 0, earBest: 0, earAttempts: 0, karaokeBest: 0, karaokeCount: 0 };
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const api = window.MelodEduAPI;
+    const saved = api && typeof api.getProgress === 'function'
+      ? api.getProgress(progressScope())
+      : JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return fallback;
     const quizAttempts = Array.isArray(saved.quizAttempts)
       ? saved.quizAttempts.filter((attempt) => attempt && typeof attempt === 'object' && typeof attempt.date === 'string' && !Number.isNaN(new Date(attempt.date).getTime()) && Number.isInteger(attempt.score) && attempt.score >= 0 && attempt.score <= 10)
@@ -72,7 +77,48 @@ function loadProgress() {
 }
 
 function saveProgress() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.saveProgress === 'function') {
+    const pending = api.saveProgress(progressScope(), progress);
+    if (pending && typeof pending.catch === 'function') pending.catch(handleDataError);
+    return pending;
+  }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { }
+}
+
+function reloadProgressForUser() {
+  progress = loadProgress();
+  currentLesson = Number.isInteger(progress.lastLesson) ? clamp(progress.lastLesson, 0, lessons.length - 1) : 0;
+}
+
+function handleDataError(error) {
+  if (!error) return;
+  const message = typeof error === 'string' ? error : (error.message || 'Không thể lưu dữ liệu.');
+  showToast(`Chưa đồng bộ được dữ liệu: ${message} Dữ liệu vẫn được giữ trên thiết bị.`);
+  renderApiStatusBanner(error);
+}
+
+function renderApiStatusBanner(error) {
+  const main = $('#main-content');
+  if (!main) return;
+  const existing = $('#api-status-banner');
+  const status = window.MelodEduAPI && typeof window.MelodEduAPI.status === 'function' ? window.MelodEduAPI.status() : null;
+  const detail = error || (status && status.usingFallback ? status.lastError : null);
+  if (!status || !status.usingFallback || !detail) { if (existing) existing.remove(); return; }
+  const message = typeof detail === 'string' ? detail : (detail.message || 'Không kết nối được máy chủ dữ liệu.');
+  const copy = `Không đồng bộ được với máy chủ dữ liệu (${message}) Đang dùng dữ liệu lưu trên thiết bị.`;
+  if (existing) {
+    const target = existing.querySelector('[data-api-banner-text]');
+    if (target) target.textContent = copy;
+    return;
+  }
+  const banner = document.createElement('p');
+  banner.id = 'api-status-banner';
+  banner.className = 'state-error';
+  banner.setAttribute('role', 'alert');
+  banner.innerHTML = `${icon('info')}<span><strong>Chế độ dự phòng.</strong> <span data-api-banner-text></span></span>`;
+  banner.querySelector('[data-api-banner-text]').textContent = copy;
+  main.prepend(banner);
 }
 
 function showToast(message) {
@@ -1383,10 +1429,30 @@ function randomSalt() {
   return [...a].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 function uid(prefix = 'u') { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
-function loadUsers() { try { const u = JSON.parse(localStorage.getItem(USERS_KEY) || 'null'); return Array.isArray(u) ? u : []; } catch { return []; } }
-function saveUsers(users) { try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch { } }
-function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
-function saveSession(session) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch { } }
+function loadUsers() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.getAll === 'function') return api.getAll('users');
+  try { const u = JSON.parse(localStorage.getItem(USERS_KEY) || 'null'); return Array.isArray(u) ? u : []; } catch { return []; }
+}
+function saveUsers(users) {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.replaceCollection === 'function') {
+    const pending = api.replaceCollection('users', users);
+    if (pending && typeof pending.catch === 'function') pending.catch(handleDataError);
+    return pending;
+  }
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch { }
+}
+function loadSession() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.getSession === 'function') return api.getSession();
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+}
+function saveSession(session) {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.setSession === 'function') return api.setSession(session);
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch { }
+}
 function restoreSession() { const s = loadSession(); if (!s?.userId) return null; return loadUsers().find((u) => u.id === s.userId) || null; }
 
 async function ensureSeedUsers() {
@@ -1400,7 +1466,7 @@ async function ensureSeedUsers() {
     const salt = randomSalt();
     users.push({ id: uid(), name: s.name, email: s.email, role: s.role, className: s.className || '', salt, hash: await hashPassword(s.password, salt), createdAt: new Date().toISOString() });
   }
-  saveUsers(users);
+  await saveUsers(users);
   return users;
 }
 
@@ -1413,7 +1479,8 @@ async function registerUser({ name, email, password, role, className }) {
   if (users.some((u) => u.email === cleanEmail)) throw new Error('Email này đã được đăng ký.');
   const salt = randomSalt();
   const user = { id: uid(), name: name.trim(), email: cleanEmail, role: role === 'teacher' ? 'teacher' : 'student', className: className || '', salt, hash: await hashPassword(password, salt), createdAt: new Date().toISOString() };
-  users.push(user); saveUsers(users);
+  users.push(user);
+  await saveUsers(users);
   saveSession({ userId: user.id, at: Date.now() });
   return user;
 }
@@ -1430,8 +1497,10 @@ async function loginUser(email, password) {
 }
 
 function logoutUser() {
-  try { localStorage.removeItem(SESSION_KEY); } catch { }
+  if (window.MelodEduAPI && typeof window.MelodEduAPI.clearSession === 'function') window.MelodEduAPI.clearSession();
+  else { try { localStorage.removeItem(SESSION_KEY); } catch { } }
   currentUser = null;
+  reloadProgressForUser();
   closeDialogs();
   document.dispatchEvent(new CustomEvent('melodedu:authchange'));
   showToast('Đã đăng xuất.');
@@ -1458,6 +1527,8 @@ function applyAuthState() {
 // ===== Teacher content store =====
 function defaultCatalog() { return { genres: ['Thiếu nhi', 'Dân ca', 'Cổ điển', 'Nhạc nhẹ'], levels: ['Cơ bản', 'Trung bình', 'Nâng cao'], classes: ['Lớp A', 'Lớp B'], classTeachers: {} }; }
 function loadContent() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.getContent === 'function') return api.getContent();
   const base = { songs: [], listening: [], lessons: [], suggestions: [], submissions: [], catalog: defaultCatalog() };
   try {
     const c = JSON.parse(localStorage.getItem(CONTENT_KEY) || 'null');
@@ -1481,46 +1552,20 @@ function loadContent() {
   } catch { }
   return base;
 }
-function saveContent() { try { localStorage.setItem(CONTENT_KEY, JSON.stringify(content)); } catch { } }
+function saveContent() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.saveWorkspace === 'function') {
+    const pending = api.saveWorkspace(content);
+    if (pending && typeof pending.catch === 'function') pending.catch(handleDataError);
+    return pending;
+  }
+  try { localStorage.setItem(CONTENT_KEY, JSON.stringify(content)); } catch { }
+}
 let content = loadContent();
 
 // ===== Karaoke =====
-const seedSongs = [
-  {
-    id: 'song-twinkle', title: 'Ánh sao nhỏ', artist: 'Dân ca · Twinkle Twinkle', bpm: 92, source: 'seed', genre: 'Thiếu nhi', level: 'Cơ bản',
-    chords: [{ name: 'C', beats: 4 }, { name: 'G', beats: 4 }, { name: 'F', beats: 4 }, { name: 'C', beats: 4 }, { name: 'C', beats: 4 }, { name: 'G', beats: 4 }, { name: 'C', beats: 4 }, { name: 'G', beats: 4 }, { name: 'C', beats: 4 }, { name: 'G', beats: 4 }, { name: 'F', beats: 4 }, { name: 'C', beats: 4 }],
-    notes: [
-      { midi: 60, beats: 1, lyric: 'Ánh' }, { midi: 60, beats: 1, lyric: 'sao' }, { midi: 67, beats: 1, lyric: 'nhỏ' }, { midi: 67, beats: 1, lyric: 'lấp' }, { midi: 69, beats: 1, lyric: 'lánh' }, { midi: 69, beats: 1, lyric: 'trời' }, { midi: 67, beats: 2, lyric: 'cao' },
-      { midi: 65, beats: 1, lyric: 'Như' }, { midi: 65, beats: 1, lyric: 'viên' }, { midi: 64, beats: 1, lyric: 'ngọc' }, { midi: 64, beats: 1, lyric: 'sáng' }, { midi: 62, beats: 1, lyric: 'giữa' }, { midi: 62, beats: 1, lyric: 'mây' }, { midi: 60, beats: 2, lyric: 'ngàn' },
-      { midi: 67, beats: 1, lyric: 'Lấp' }, { midi: 67, beats: 1, lyric: 'lánh' }, { midi: 65, beats: 1, lyric: 'soi' }, { midi: 65, beats: 1, lyric: 'đường' }, { midi: 64, beats: 1, lyric: 'em' }, { midi: 64, beats: 1, lyric: 'bước' }, { midi: 62, beats: 2, lyric: 'đi' },
-      { midi: 67, beats: 1, lyric: 'Trong' }, { midi: 67, beats: 1, lyric: 'đêm' }, { midi: 65, beats: 1, lyric: 'tối' }, { midi: 65, beats: 1, lyric: 'vẫn' }, { midi: 64, beats: 1, lyric: 'luôn' }, { midi: 64, beats: 1, lyric: 'rạng' }, { midi: 62, beats: 2, lyric: 'ngời' },
-      { midi: 60, beats: 1, lyric: 'Ánh' }, { midi: 60, beats: 1, lyric: 'sao' }, { midi: 67, beats: 1, lyric: 'nhỏ' }, { midi: 67, beats: 1, lyric: 'lấp' }, { midi: 69, beats: 1, lyric: 'lánh' }, { midi: 69, beats: 1, lyric: 'trời' }, { midi: 67, beats: 2, lyric: 'cao' },
-      { midi: 65, beats: 1, lyric: 'Như' }, { midi: 65, beats: 1, lyric: 'viên' }, { midi: 64, beats: 1, lyric: 'ngọc' }, { midi: 64, beats: 1, lyric: 'sáng' }, { midi: 62, beats: 1, lyric: 'giữa' }, { midi: 62, beats: 1, lyric: 'mây' }, { midi: 60, beats: 2, lyric: 'ngàn' }
-    ]
-  },
-  {
-    id: 'song-birthday', title: 'Mừng sinh nhật', artist: 'Happy Birthday', bpm: 100, source: 'seed', genre: 'Nhạc nhẹ', level: 'Cơ bản',
-    chords: [{ name: 'C', beats: 6 }, { name: 'G', beats: 6 }, { name: 'C', beats: 7 }, { name: 'F', beats: 3 }, { name: 'C', beats: 3 }],
-    notes: [
-      { midi: 67, beats: .5, lyric: 'Mừng' }, { midi: 67, beats: .5, lyric: 'ngày' }, { midi: 69, beats: 1, lyric: 'sinh' }, { midi: 67, beats: 1, lyric: 'nhật' }, { midi: 72, beats: 1, lyric: 'của' }, { midi: 71, beats: 2, lyric: 'người' },
-      { midi: 67, beats: .5, lyric: 'Mừng' }, { midi: 67, beats: .5, lyric: 'ngày' }, { midi: 69, beats: 1, lyric: 'sinh' }, { midi: 67, beats: 1, lyric: 'nhật' }, { midi: 74, beats: 1, lyric: 'của' }, { midi: 72, beats: 2, lyric: 'người' },
-      { midi: 67, beats: .5, lyric: 'Mừng' }, { midi: 67, beats: .5, lyric: 'ngày' }, { midi: 79, beats: 1, lyric: 'sinh' }, { midi: 76, beats: 1, lyric: 'nhật' }, { midi: 72, beats: 1, lyric: 'của' }, { midi: 71, beats: 1, lyric: 'người' }, { midi: 69, beats: 2, lyric: 'ơi' },
-      { midi: 77, beats: .5, lyric: 'Mừng' }, { midi: 77, beats: .5, lyric: 'ngày' }, { midi: 76, beats: 1, lyric: 'sinh' }, { midi: 72, beats: 1, lyric: 'nhật' }, { midi: 74, beats: 1, lyric: 'của' }, { midi: 72, beats: 2, lyric: 'người' }
-    ]
-  },
-  {
-    id: 'song-joy', title: 'Khúc ca vui', artist: 'Beethoven · Ode to Joy', bpm: 96, source: 'seed', genre: 'Cổ điển', level: 'Trung bình',
-    chords: [{ name: 'C', beats: 4 }, { name: 'G', beats: 4 }, { name: 'C', beats: 4 }, { name: 'G', beats: 3 }, { name: 'C', beats: 1 }],
-    notes: [
-      { midi: 64, beats: 1, lyric: 'Vui' }, { midi: 64, beats: 1, lyric: 'ca' }, { midi: 65, beats: 1, lyric: 'hát' }, { midi: 67, beats: 1, lyric: 'lên' },
-      { midi: 67, beats: 1, lyric: 'nào' }, { midi: 65, beats: 1, lyric: 'bạn' }, { midi: 64, beats: 1, lyric: 'ơi' }, { midi: 62, beats: 1, lyric: 'cùng' },
-      { midi: 60, beats: 1, lyric: 'hát' }, { midi: 60, beats: 1, lyric: 'ca' }, { midi: 62, beats: 1, lyric: 'vui' }, { midi: 64, beats: 1, lyric: 'tươi' },
-      { midi: 64, beats: 1.5, lyric: 'rạng' }, { midi: 62, beats: .5, lyric: 'ngời' }, { midi: 62, beats: 2, lyric: 'ơi' }
-    ]
-  }
-];
-
-function allSongs() { return [...seedSongs, ...content.songs]; }
+// Danh sách bài hát (kể cả 3 bài seed) được nạp từ tầng dữ liệu (db.json -> LocalStorage fallback).
+function allSongs() { return [...content.songs]; }
 function songWithTiming(song) {
   const beat = 60 / (song.bpm || 90);
   let cursor = 0;
@@ -1534,6 +1579,15 @@ const karaoke = { playing: false, song: null, timed: null, startTime: 0, bus: nu
 const libFilter = { q: '', genre: '', level: '' };
 function visibleSongs() { return allSongs().filter((s) => !s.archived); }
 function filteredSongs() {
+  const api = window.MelodEduAPI;
+  if (api && typeof api.query === 'function') {
+    return api.query('songs', {
+      q: libFilter.q,
+      searchFields: ['title', 'artist'],
+      filters: { archived: false, genre: libFilter.genre, level: libFilter.level },
+      pageSize: 'all'
+    }).items;
+  }
   const q = libFilter.q.trim().toLowerCase();
   return visibleSongs().filter((s) => {
     if (q && !`${s.title} ${s.artist || ''}`.toLowerCase().includes(q)) return false;
@@ -2388,7 +2442,8 @@ function changeUserClass(id, className) {
 
 function catalogReferences(key, value) {
   if (key === 'classes') return loadUsers().filter((u) => u.className === value).length;
-  if (key === 'genres' || key === 'levels') return content.songs.filter((s) => s[key] === value).length;
+  if (key === 'genres') return content.songs.filter((s) => s.genre === value).length;
+  if (key === 'levels') return content.songs.filter((s) => s.level === value).length;
   return 0;
 }
 
@@ -2535,7 +2590,7 @@ function renderAuthDialog() {
       <p class="auth-error" id="auth-error" hidden></p>
       <button class="button button-lime button-full" type="submit" id="auth-submit">${authTab === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'} ${icon('arrow')}</button>
     </form>
-    <div class="auth-demo"><strong>Tài khoản demo</strong><span>Quản trị: admin@melodedu.vn / admin123</span><span>Giáo viên: giaovien@melodedu.vn / giaovien123</span></div>
+    <div class="auth-demo"><strong>Tài khoản demo</strong><span>Quản trị: admin@melodedu.vn / admin123</span><span>Giáo viên: giaovien@melodedu.vn / giaovien123</span><span>Học sinh: hocsinh@melodedu.vn / hocsinh123</span></div>
     <p class="auth-note">${icon('lock')} Tài khoản lưu trên thiết bị này (mật khẩu được băm). Không gửi dữ liệu ra máy chủ.</p>`;
 }
 function openAccountDialog() {
@@ -2579,6 +2634,7 @@ async function submitAuth(event) {
       currentUser = await loginUser(email, password);
       showToast(`Đăng nhập thành công. Chào ${currentUser.name}!`);
     }
+    reloadProgressForUser();
     applyAuthState();
     document.dispatchEvent(new CustomEvent('melodedu:authchange'));
     closeDialogs();
@@ -3105,11 +3161,26 @@ async function initialize() {
     alert.innerHTML = `${icon('info')}<span><strong>Lỗi lưu trữ.</strong> Trình duyệt đang chặn localStorage nên tiến độ và tài khoản không thể lưu. Hãy tắt chế độ ẩn danh hoặc cho phép cookie rồi tải lại trang.</span>`;
     $('#main-content').prepend(alert);
   }
+  try {
+    if (window.MelodEduAPI && typeof window.MelodEduAPI.init === 'function') await window.MelodEduAPI.init();
+  } catch (error) {
+    handleDataError(error);
+  }
+  content = loadContent();
   syncCustomLessons();
   await ensureSeedUsers();
   currentUser = restoreSession();
+  reloadProgressForUser();
   refreshPage();
   bindEvents();
+  window.addEventListener('melodedu:api-error', (event) => {
+    const detail = event && event.detail ? event.detail : null;
+    if (detail && detail.phase !== 'init') renderApiStatusBanner(detail.error || detail);
+  });
+  const apiStatus = window.MelodEduAPI && typeof window.MelodEduAPI.status === 'function' ? window.MelodEduAPI.status() : null;
+  renderApiStatusBanner(apiStatus && apiStatus.usingFallback ? apiStatus.lastError : null);
+  // Đồng bộ lại UI sau khi main.js (Người 3) khởi tạo xong ở DOMContentLoaded.
+  setTimeout(() => { if (typeof window.applyAuthState === 'function') applyAuthState(); }, 0);
 }
 
 initialize();

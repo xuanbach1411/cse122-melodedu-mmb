@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "app": "MelodEdu",
+    "schemaVersion": 1,
+    "description": "Cơ sở dữ liệu chuẩn hóa cho MelodEdu. Dùng trực tiếp với JSON Server / MockAPI, hoặc làm dữ liệu seed cho LocalStorage fallback (js/api.js).",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "collections": [
+      "users",
+      "songs",
+      "listening",
+      "lessons",
+      "progress",
+      "quizResults",
+      "submissions",
+      "suggestions",
+      "aiItems",
+      "flashcards",
+      "quizQuestions"
+    ],
+    "singletons": ["catalog"]
+  },
+  "users": [
+    {
+      "id": "usr-admin-01",
+      "name": "Quản trị viên",
+      "email": "admin@melodedu.vn",
+      "role": "admin",
+      "className": "",
+      "salt": "m3l0d3du-adm1n-s4lt-2026-0001",
+      "hash": "d86fa239536571684159791af8d7f083848289a2a51d3e54832f856420ad9c3b",
+      "createdAt": "2025-09-01T00:00:00.000Z"
+    },
+    {
+      "id": "usr-teacher-01",
+      "name": "Giáo viên demo",
+      "email": "giaovien@melodedu.vn",
+      "role": "teacher",
+      "className": "Lớp A",
+      "salt": "m3l0d3du-t3ach3r-s4lt-2026-02",
+      "hash": "13c812ead1e6bb581c06de5f602446089cbfe7d81986a1493d262c6a309e086e",
+      "createdAt": "2025-09-01T00:05:00.000Z"
+    },
+    {
+      "id": "usr-student-01",
+      "name": "Học sinh demo",
+      "email": "hocsinh@melodedu.vn",
+      "role": "student",
+      "className": "Lớp A",
+      "salt": "m3l0d3du-stud3nt-s4lt-2026-03",
+      "hash": "fd7d85f579bbe4f0fa32642bf763f0964f234f8b1ea5db8c51ebe3439495b2af",
+      "createdAt": "2025-09-01T00:10:00.000Z"
+    }
+  ],
+  "catalog": {
+    "genres": ["Thiếu nhi", "Dân ca", "Cổ điển", "Nhạc nhẹ"],
+    "levels": ["Cơ bản", "Trung bình", "Nâng cao"],
+    "classes": ["Lớp A", "Lớp B"],
+    "classTeachers": {
+      "Lớp A": "usr-teacher-01"
+    }
+  },
+  "songs": [
+    {
+      "id": "song-twinkle",
+      "title": "Ánh sao nhỏ",
+      "artist": "Dân ca · Twinkle Twinkle",
+      "bpm": 92,
+      "source": "seed",
+      "genre": "Thiếu nhi",
+      "level": "Cơ bản",
+      "chords": [{ "name": "C", "beats": 4 }, { "name": "G", "beats": 4 }, { "name": "F", "beats": 4 }, { "name": "C", "beats": 4 }, { "name": "C", "beats": 4 }, { "name": "G", "beats": 4 }, { "name": "C", "beats": 4 }, { "name": "G", "beats": 4 }, { "name": "C", "beats": 4 }, { "name": "G", "beats": 4 }, { "name": "F", "beats": 4 }, { "name": "C", "beats": 4 }],
+      "notes": [
+        { "midi": 60, "beats": 1, "lyric": "Ánh" }, { "midi": 60, "beats": 1, "lyric": "sao" }, { "midi": 67, "beats": 1, "lyric": "nhỏ" }, { "midi": 67, "beats": 1, "lyric": "lấp" }, { "midi": 69, "beats": 1, "lyric": "lánh" }, { "midi": 69, "beats": 1, "lyric": "trời" }, { "midi": 67, "beats": 2, "lyric": "cao" },
+        { "midi": 65, "beats": 1, "lyric": "Như" }, { "midi": 65, "beats": 1, "lyric": "viên" }, { "midi": 64, "beats": 1, "lyric": "ngọc" }, { "midi": 64, "beats": 1, "lyric": "sáng" }, { "midi": 62, "beats": 1, "lyric": "giữa" }, { "midi": 62, "beats": 1, "lyric": "mây" }, { "midi": 60, "beats": 2, "lyric": "ngàn" },
+        { "midi": 67, "beats": 1, "lyric": "Lấp" }, { "midi": 67, "beats": 1, "lyric": "lánh" }, { "midi": 65, "beats": 1, "lyric": "soi" }, { "midi": 65, "beats": 1, "lyric": "đường" }, { "midi": 64, "beats": 1, "lyric": "em" }, { "midi": 64, "beats": 1, "lyric": "bước" }, { "midi": 62, "beats": 2, "lyric": "đi" },
+        { "midi": 67, "beats": 1, "lyric": "Trong" }, { "midi": 67, "beats": 1, "lyric": "đêm" }, { "midi": 65, "beats": 1, "lyric": "tối" }, { "midi": 65, "beats": 1, "lyric": "vẫn" }, { "midi": 64, "beats": 1, "lyric": "luôn" }, { "midi": 64, "beats": 1, "lyric": "rạng" }, { "midi": 62, "beats": 2, "lyric": "ngời" },
+        { "midi": 60, "beats": 1, "lyric": "Ánh" }, { "midi": 60, "beats": 1, "lyric": "sao" }, { "midi": 67, "beats": 1, "lyric": "nhỏ" }, { "midi": 67, "beats": 1, "lyric": "lấp" }, { "midi": 69, "beats": 1, "lyric": "lánh" }, { "midi": 69, "beats": 1, "lyric": "trời" }, { "midi": 67, "beats": 2, "lyric": "cao" },
+        { "midi": 65, "beats": 1, "lyric": "Như" }, { "midi": 65, "beats": 1, "lyric": "viên" }, { "midi": 64, "beats": 1, "lyric": "ngọc" }, { "midi": 64, "beats": 1, "lyric": "sáng" }, { "midi": 62, "beats": 1, "lyric": "giữa" }, { "midi": 62, "beats": 1, "lyric": "mây" }, { "midi": 60, "beats": 2, "lyric": "ngàn" }
+      ]
+    },
+    {
+      "id": "song-birthday",
+      "title": "Mừng sinh nhật",
+      "artist": "Happy Birthday",
+      "bpm": 100,
+      "source": "seed",
+      "genre": "Nhạc nhẹ",
+      "level": "Cơ bản",
+      "chords": [{ "name": "C", "beats": 6 }, { "name": "G", "beats": 6 }, { "name": "C", "beats": 7 }, { "name": "F", "beats": 3 }, { "name": "C", "beats": 3 }],
+      "notes": [
+        { "midi": 67, "beats": 0.5, "lyric": "Mừng" }, { "midi": 67, "beats": 0.5, "lyric": "ngày" }, { "midi": 69, "beats": 1, "lyric": "sinh" }, { "midi": 67, "beats": 1, "lyric": "nhật" }, { "midi": 72, "beats": 1, "lyric": "của" }, { "midi": 71, "beats": 2, "lyric": "người" },
+        { "midi": 67, "beats": 0.5, "lyric": "Mừng" }, { "midi": 67, "beats": 0.5, "lyric": "ngày" }, { "midi": 69, "beats": 1, "lyric": "sinh" }, { "midi": 67, "beats": 1, "lyric": "nhật" }, { "midi": 74, "beats": 1, "lyric": "của" }, { "midi": 72, "beats": 2, "lyric": "người" },
+        { "midi": 67, "beats": 0.5, "lyric": "Mừng" }, { "midi": 67, "beats": 0.5, "lyric": "ngày" }, { "midi": 79, "beats": 1, "lyric": "sinh" }, { "midi": 76, "beats": 1, "lyric": "nhật" }, { "midi": 72, "beats": 1, "lyric": "của" }, { "midi": 71, "beats": 1, "lyric": "người" }, { "midi": 69, "beats": 2, "lyric": "ơi" },
+        { "midi": 77, "beats": 0.5, "lyric": "Mừng" }, { "midi": 77, "beats": 0.5, "lyric": "ngày" }, { "midi": 76, "beats": 1, "lyric": "sinh" }, { "midi": 72, "beats": 1, "lyric": "nhật" }, { "midi": 74, "beats": 1, "lyric": "của" }, { "midi": 72, "beats": 2, "lyric": "người" }
+      ]
+    },
+    {
+      "id": "song-joy",
+      "title": "Khúc ca vui",
+      "artist": "Beethoven · Ode to Joy",
+      "bpm": 96,
+      "source": "seed",
+      "genre": "Cổ điển",
+      "level": "Trung bình",
+      "chords": [{ "name": "C", "beats": 4 }, { "name": "G", "beats": 4 }, { "name": "C", "beats": 4 }, { "name": "G", "beats": 3 }, { "name": "C", "beats": 1 }],
+      "notes": [
+        { "midi": 64, "beats": 1, "lyric": "Vui" }, { "midi": 64, "beats": 1, "lyric": "ca" }, { "midi": 65, "beats": 1, "lyric": "hát" }, { "midi": 67, "beats": 1, "lyric": "lên" },
+        { "midi": 67, "beats": 1, "lyric": "nào" }, { "midi": 65, "beats": 1, "lyric": "bạn" }, { "midi": 64, "beats": 1, "lyric": "ơi" }, { "midi": 62, "beats": 1, "lyric": "cùng" },
+        { "midi": 60, "beats": 1, "lyric": "hát" }, { "midi": 60, "beats": 1, "lyric": "ca" }, { "midi": 62, "beats": 1, "lyric": "vui" }, { "midi": 64, "beats": 1, "lyric": "tươi" },
+        { "midi": 64, "beats": 1.5, "lyric": "rạng" }, { "midi": 62, "beats": 0.5, "lyric": "ngời" }, { "midi": 62, "beats": 2, "lyric": "ơi" }
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "id": "listen-interval-01",
+      "title": "Nhận biết quãng 5",
+      "kind": "interval",
+      "root": 60,
+      "value": 7,
+      "prompt": "Nghe hai nốt liên tiếp và chọn quãng đúng.",
+      "options": ["Quãng 2", "Quãng 3", "Quãng 4", "Quãng 5"],
+      "answer": 3,
+      "explanation": "Hai nốt cách nhau 7 nửa cung (C4 → G4) tạo thành quãng 5 đúng."
+    },
+    {
+      "id": "listen-chord-01",
+      "title": "Hợp âm trưởng hay thứ?",
+      "kind": "chord",
+      "root": 60,
+      "value": "major",
+      "prompt": "Nghe hợp âm và cho biết nó mang màu sắc trưởng hay thứ.",
+      "options": ["Trưởng (vui, sáng)", "Thứ (buồn, sâu)"],
+      "answer": 0,
+      "explanation": "Hợp âm Đô trưởng (C – E – G) có quãng 3 trưởng nên nghe sáng và vui."
+    }
+  ],
+  "lessons": [],
+  "progress": [
+    {
+      "id": "usr-student-01",
+      "completedLessons": [0, 1],
+      "practiceCount": 3,
+      "quizBest": 8,
+      "quizAttempts": [{ "date": "2025-12-20T08:00:00.000Z", "score": 8 }],
+      "lastLesson": 2,
+      "earBest": 82,
+      "earAttempts": 1,
+      "karaokeBest": 0,
+      "karaokeCount": 0
+    }
+  ],
+  "quizResults": [],
+  "submissions": [
+    {
+      "id": "sub-seed-01",
+      "kind": "ear",
+      "title": "Luyện tai · interval",
+      "score": 82,
+      "detail": "6/7 câu đúng",
+      "userId": "usr-student-01",
+      "userName": "Học sinh demo",
+      "className": "Lớp A",
+      "status": "pending",
+      "feedback": "",
+      "gradedBy": "",
+      "createdAt": "2025-12-20T08:30:00.000Z",
+      "gradedAt": ""
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "sug-seed-01",
+      "kind": "song",
+      "title": "Lý cây bông",
+      "note": "Bài dân ca miền Nam ngắn, dễ hát cho người mới.",
+      "by": "Khách",
+      "status": "pending",
+      "createdAt": "2025-12-18T09:00:00.000Z"
+    }
+  ],
+  "aiItems": [],
+  "flashcards": [
+    {
+      "id": "fc-01",
+      "topic": "Âm thanh",
+      "level": "Cơ bản",
+      "front": "Cao độ (Pitch) là gì?",
+      "hint": "Liên quan đến tần số dao động (Hz)",
+      "back": "Cao độ là cảm giác âm trầm hay bổng, do tần số rung động quyết định. Rung càng nhanh (Hz càng cao), âm càng cao.",
+      "example": "A4 chuẩn = 440 Hz · C4 = 261.6 Hz · C5 = 523.3 Hz",
+      "demo": { "kind": "pair", "midis": [60, 72], "label": "So sánh C4 & C5" }
+    },
+    {
+      "id": "fc-02",
+      "topic": "Đọc nhạc",
+      "level": "Cơ bản",
+      "front": "5 dòng khuông khóa Sol từ dưới lên",
+      "hint": "Bắt đầu bằng nốt E4 (Mi)",
+      "back": "Thứ tự 5 dòng từ dưới lên là E – G – B – D – F (Mi – Sol – Si – Re – Fa).",
+      "example": "4 khe giữa các dòng: F – A – C – E (Fa – La – Do – Mi)",
+      "demo": { "kind": "seq", "midis": [64, 67, 71, 74, 77], "label": "Nghe Mi–Sol–Si–Re–Fa" }
+    },
+    {
+      "id": "fc-03",
+      "topic": "Quãng",
+      "level": "Cơ bản",
+      "front": "Cặp nốt tự nhiên nào chỉ cách nhau nửa cung?",
+      "hint": "Quan sát các phím đen trên piano",
+      "back": "Mi–Fa (E–F) và Si–Do (B–C) chỉ cách nhau nửa cung vì không có phím đen ở giữa.",
+      "example": "Các cặp còn lại (Do–Re, Re–Mi, Fa–Sol, Sol–La, La–Si) là 1 cung.",
+      "demo": { "kind": "seq", "midis": [64, 65, 71, 72], "label": "Nghe Mi–Fa & Si–Do" }
+    },
+    {
+      "id": "fc-04",
+      "topic": "Quãng",
+      "level": "Trung bình",
+      "front": "Quãng 5 đúng (Perfect 5th) gồm bao nhiêu nửa cung?",
+      "hint": "Ví dụ từ Do (C) đến Sol (G)",
+      "back": "Quãng 5 đúng cách nhau 7 nửa cung (tỷ lệ tần số ~3:2), cho cảm giác mở rộng, vững chãi.",
+      "example": "C4 → G4 · D4 → A4 · G4 → D5",
+      "demo": { "kind": "pair", "midis": [60, 67], "label": "Nghe quãng 5 (C–G)" }
+    },
+    {
+      "id": "fc-05",
+      "topic": "Hợp âm",
+      "level": "Cơ bản",
+      "front": "Công thức tạo hợp âm Trưởng (Major Triad)",
+      "hint": "Thử đếm nửa cung từ nốt gốc",
+      "back": "Hợp âm Trưởng gồm nốt gốc + quãng 3 trưởng (4 nửa cung) + quãng 5 đúng (7 nửa cung). Màu sắc sáng và vui.",
+      "example": "Đô trưởng (C) = C – E – G (Do – Mi – Sol)",
+      "demo": { "kind": "chord", "midis": [60, 64, 67], "label": "Nghe Đô trưởng (C)" }
+    },
+    {
+      "id": "fc-06",
+      "topic": "Hợp âm",
+      "level": "Cơ bản",
+      "front": "Khác biệt giữa hợp âm Trưởng và Thứ?",
+      "hint": "Chỉ khác duy nhất 1 nốt ở giữa",
+      "back": "Hợp âm Thứ hạ bậc 3 xuống nửa cung (3 nửa cung thay vì 4), tạo màu sắc buồn, sâu lắng hơn.",
+      "example": "La thứ (Am) = A – C – E · Đô thứ (Cm) = C – E♭ – G",
+      "demo": { "kind": "chord", "midis": [57, 60, 64], "label": "Nghe La thứ (Am)" }
+    },
+    {
+      "id": "fc-07",
+      "topic": "Nhịp điệu",
+      "level": "Cơ bản",
+      "front": "Chữ số nhịp 4/4 nghĩa là gì?",
+      "hint": "Số trên là số phách, số dưới là đơn vị phách",
+      "back": "Mỗi ô nhịp có 4 phách, mỗi phách tương ứng 1 nốt đen (1/4). Phách 1 mạnh nhất, phách 3 mạnh vừa.",
+      "example": "Nốt tròn = 4 phách · Nốt trắng = 2 · Nốt đen = 1 · Móc đơn = ½",
+      "demo": { "kind": "rhythm", "beats": 4, "label": "Nghe 4 phách đều" }
+    },
+    {
+      "id": "fc-08",
+      "topic": "Thanh nhạc",
+      "level": "Cơ bản",
+      "front": "Thở bằng bụng (hoành cách mô) khi hát",
+      "hint": "Vai giữ nguyên hay nâng lên?",
+      "back": "Hít vào nhẹ để bụng và khung sườn mở ra, vai thả lỏng không nâng cao; thở ra đều để giữ cột hơi ổn định.",
+      "example": "Mẹo: tập bài thở 4 giây hít vào – 4 giây thở ra đều.",
+      "demo": null
+    },
+    {
+      "id": "fc-09",
+      "topic": "Nhạc lý",
+      "level": "Nâng cao",
+      "front": "Quy luật dấu thăng (♯) trên vòng tròn bậc năm",
+      "hint": "Đi theo chiều kim đồng hồ từ Đô trưởng (C)",
+      "back": "Mỗi bước tiến lên quãng 5 (C → G → D → A → E...) tăng thêm 1 dấu thăng: F♯, C♯, G♯, D♯, A♯, E♯, B♯.",
+      "example": "G trưởng có 1♯ (F♯) · D trưởng có 2♯ (F♯, C♯)",
+      "demo": { "kind": "seq", "midis": [60, 67, 74], "label": "Nghe bước bậc 5 (C–G–D)" }
+    },
+    {
+      "id": "fc-10",
+      "topic": "Thanh nhạc",
+      "level": "Trung bình",
+      "front": "Đơn vị \"cent\" khi đo độ lệch cao độ là gì?",
+      "hint": "1 nửa cung = bao nhiêu cent?",
+      "back": "1 nửa cung chia thành 100 cent. Độ lệch ±15 cent thường rất chuẩn; ±35 cent là mức luyện tập tốt cho người mới.",
+      "example": "Âm cent âm (−) là hát thấp (flat), dương (+) là hát cao (sharp).",
+      "demo": null
+    }
+  ],
+  "quizQuestions": [
+    { "id": "q-01", "topic": "ÂM THANH", "question": "Điều gì tạo nên âm thanh?", "options": ["Sự rung động", "Ánh sáng", "Màu sắc", "Khoảng cách"], "answer": 0, "explanation": "Âm thanh hình thành khi một vật thể rung động và làm môi trường xung quanh dao động." },
+    { "id": "q-02", "topic": "ĐỌC NHẠC", "question": "Trong khuôn nhạc Sol, 5 dòng khuông từ dưới lên là gì?", "options": ["Do Re Mi Fa Sol", "Mi Sol Si Re Fa", "Fa La Do Mi Sol", "Sol La Si Do Re"], "answer": 1, "explanation": "Thứ tự nốt trên 5 dòng khuông từ dưới lên là E – G – B – D – F: Mi – Sol – Si – Re – Fa.", "demo": { "kind": "seq", "midis": [64, 67, 71, 74, 77], "label": "Nghe 5 nốt trên dòng" } },
+    { "id": "q-03", "topic": "CAO ĐỘ", "question": "C4 và C5 cách nhau bao nhiêu quãng?", "options": ["Quãng 4", "Quãng 5", "Quãng 8", "Quãng 12"], "answer": 2, "explanation": "C4 đến C5 là một quãng tám. Tần số của C5 gấp đôi C4.", "demo": { "kind": "pair", "midis": [60, 72], "label": "Nghe C4 & C5" } },
+    { "id": "q-04", "topic": "NHỊP ĐIỆU", "question": "Trong chữ số nhịp 4/4, nốt tròn dài bao nhiêu phách?", "options": ["1 phách", "2 phách", "4 phách", "8 phách"], "answer": 2, "explanation": "Nốt tròn chiếm trọn một ô 4/4, tức 4 phách; nốt trắng dài 2 phách và nốt đen dài 1 phách." },
+    { "id": "q-05", "topic": "HỢP ÂM", "question": "Hợp âm Đô trưởng gồm những nốt nào?", "options": ["Do – Mi – Sol", "Do – Fa – La", "Re – Fa – La", "Sol – Si – Re"], "answer": 0, "explanation": "Hợp âm C trưởng gồm C – E – G, tương ứng Do – Mi – Sol.", "demo": { "kind": "chord", "midis": [60, 64, 67], "label": "Nghe hợp âm C" } },
+    { "id": "q-06", "topic": "CAO ĐỘ", "question": "Cặp nốt nào chỉ cách nhau nửa cung?", "options": ["Do – Re", "Mi – Fa", "Sol – La", "La – Si"], "answer": 1, "explanation": "Mi (E) sang Fa (F) là nửa cung; trên piano không có phím đen nằm giữa hai nốt này.", "demo": { "kind": "pair", "midis": [64, 65], "label": "Nghe Mi – Fa" } },
+    { "id": "q-07", "topic": "KỸ THUẬT HÁT", "question": "Cách thở nào phù hợp khi hát?", "options": ["Nâng vai thật cao", "Thở nông bằng ngực", "Hít bằng bụng, thả lỏng vai", "Giữ hơi thật lâu"], "answer": 2, "explanation": "Hít bằng bụng và thả lỏng vai giúp luồng khí đều, thoải mái và hạn chế căng cổ họng." },
+    { "id": "q-08", "topic": "TỰ CHẤM ĐIỂM", "question": "Bạn nhắm nốt A4 nhưng giọng đang cao hơn. Nên làm gì?", "options": ["Hát to hơn", "Hạ cao độ nhẹ nhàng", "Hát nhanh hơn", "Ngừng thở"], "answer": 1, "explanation": "Khi tín hiệu cao hơn nốt mục tiêu, hãy giảm cao độ một chút, giữ âm lượng nhẹ và cổ họng thư giãn." },
+    { "id": "q-09", "topic": "ĐỌC NHẠC", "question": "Nốt F4 nằm ở đâu trong khuôn nhạc Sol?", "options": ["Trên dòng thứ nhất", "Trong khe thứ nhất", "Trên dòng thứ năm", "Ngoài dòng khuông"], "answer": 1, "explanation": "Trên dòng E4 là khe F4. Các khe giữa dòng từ dưới lên là F – A – C – E." },
+    { "id": "q-10", "topic": "THỰC HÀNH", "question": "Khi bắt đầu luyện hát, điều nào hợp lý nhất?", "options": ["Hát thật to, thật lâu", "Chỉ hát những nốt khó", "Khởi động, nghe mẫu và hát nhẹ", "So sánh với người khác"], "answer": 2, "explanation": "Khởi động nhẹ, nghe nốt mẫu rồi hát với âm lượng vừa phải giúp bạn xây nền tảng an toàn và bền vững." }
+  ]
+}
